@@ -1,0 +1,1067 @@
+diff --git a/apps/hello_stage1/Makefile b/apps/hello_stage1/Makefile
+new file mode 100644
+index 00000000..bdbf92c9
+--- /dev/null
++++ b/apps/hello_stage1/Makefile
+@@ -0,0 +1,3 @@
++NAME = hello_stage1
++SRCS = hello_stage1.c
++include $(AM_HOME)/Makefile.app
+diff --git a/apps/hello_stage1/hello_stage1.c b/apps/hello_stage1/hello_stage1.c
+new file mode 100644
+index 00000000..ab75905a
+--- /dev/null
++++ b/apps/hello_stage1/hello_stage1.c
+@@ -0,0 +1,15 @@
++#include <klib.h>
++
++#ifndef TEAM_NAME
++#define TEAM_NAME "wanghao"
++#endif
++
++#ifndef TEAM_IP
++#define TEAM_IP "172.28.9.108"
++#endif
++
++int main(void)
++{
++    printf("hello xiangshan, I am %s, IP address %s\n", TEAM_NAME, TEAM_IP);
++    return 0;
++}
+diff --git a/apps/vdot/Makefile b/apps/vdot/Makefile
+new file mode 100644
+index 00000000..4d3a6c6b
+--- /dev/null
++++ b/apps/vdot/Makefile
+@@ -0,0 +1,6 @@
++NAME = vdot_test
++SRCS = vdot_test.c
++include $(AM_HOME)/Makefile.app
++
++# 新版 GCC 不再让 g 隐含 zicsr，用到 csrr/csrw 所以要显式带上
++CFLAGS += -march=rv64gcv_zicsr_zifencei
+\ No newline at end of file
+diff --git a/apps/vdot/vdot_test.c b/apps/vdot/vdot_test.c
+new file mode 100644
+index 00000000..25eb3ed5
+--- /dev/null
++++ b/apps/vdot/vdot_test.c
+@@ -0,0 +1,248 @@
++/* ============================================================================
++ * vdot_test.c —— vdot.vv 功能测试（整向量归约语义）
++ *
++ * 被测语义（严格按参考伪代码）：
++ *     result = 0
++ *     for i in range(8):
++ *         result += sign_extend(vs1[i]) * sign_extend(vs2[i])
++ *     vd[0] = result          # 结果写进 vd 的第一个元素（32 位）
++ *     vd[1..] = 0             # 其他通道清零
++ *
++ * 程序用 vl = 8 让向量单元只激活低 8 个 int8 元素，
++ * 与 64 位数据通路（VDot64b：8 × int8）一一对应。
++ *
++ * ---------------------------------------------------------------------------
++ * 【终端期望输出】共 7 行：
++ *
++ *   vadd: 2 4 6 8 10 12 14 16
++ *   T1 pos got=204 exp=204 hi=ok PASS
++ *   T2 neg got=16 exp=16 hi=ok PASS
++ *   T3 min got=-130048 exp=-130048 hi=ok PASS
++ *   T4 max got=131072 exp=131072 hi=ok PASS
++ *   T5 zero got=0 exp=0 hi=ok PASS
++ *   汇总: PASS=5 FAIL=0
++ *
++ *   got = vd[31:0]（点积结果）
++ *   hi  = vd[127:32] 是否全为 0（"其他通道清零"是否做到）
++ *   若 got 打印成 1515870810（0x5A5A5A5A），说明指令根本没写回
++ *
++ * ---------------------------------------------------------------------------
++ * 【各用例期望值的推导】
++ *
++ *   T1 pos  正数    : A = B = {1..8}
++ *                     → 1×1+2×2+3×3+4×4+5×5+6×6+7×7+8×8 = 204
++ *   T2 neg  含负数  : A = {-1,-2,-3,-4,5,6,7,8}, B = 全 1
++ *                     → -1-2-3-4+5+6+7+8 = 16
++ *   T3 min  最小和  : A = 全 -128, B = 全 127
++ *                     → 8 × (-128×127) = 8 × (-16256) = -130048
++ *   T4 max  最大和  : A = B = 全 -128
++ *                     → 8 × ((-128)×(-128)) = 8 × 16384 = 131072
++ *                       （用 16 位累加器会溢出，这里专门验累加器位宽）
++ *   T5 zero 零输入  : A = {1..8}, B = 全 0  → 0
++ *
++ *   位宽论证：8 项之和的范围是 [-130048, 131072]，需要 19 位有符号；
++ *             32 位累加器余量充足，结果精确、无需饱和。
++ * ==========================================================================*/
++
++#if !defined(__riscv_v) && !defined(__riscv_vector)
++#  error "请用 -march=rv64gcv 编译本文件（需要 RISC-V 向量扩展）"
++#endif
++
++#include <klib.h>
++#include <stdint.h>
++
++#define SENT      0x5A5A5A5A   /* 哨兵值：指令没写回时能看到 */
++#define NELEM     8            /* 本语义消耗 8 个 int8 元素  */
++#define NWORD     4            /* 目标寄存器 4 个 32 位字全查 */
++
++#if defined(__GNUC__) && !defined(__clang__)
++#  define KEEP __attribute__((noinline, noclone))
++#else
++#  define KEEP __attribute__((noinline))
++#endif
++
++/* 结果缓冲区：volatile 防止编译器把哨兵赋值优化成向量指令 */
++static volatile int32_t g_dot[NWORD];
++static volatile int8_t  g_add[NELEM];
++
++/* ---------------------------------------------------------------------------
++ * 打开向量状态：mstatus[10:9] = 3 (Dirty)，必须在任何向量指令之前
++ * 期望：读回 mstatus 的 [10:9] == 3
++ * ------------------------------------------------------------------------ */
++static void enable_vector(void)
++{
++    unsigned long m;
++    __asm__ volatile("csrr %0, mstatus" : "=r"(m));
++    m |= (3UL << 9);
++    __asm__ volatile("csrw mstatus, %0" : : "r"(m));
++}
++
++/* ---------------------------------------------------------------------------
++ * 参照指令：标准向量加法 vadd.vv
++ *
++ *   vsetivli zero,8,e8,m1,ta,ma  → SEW=8, LMUL=1, vl=8
++ *   vle8.v   v2,(A)              → v2[63:0] = A 的 8 个字节
++ *   vle8.v   v3,(B)              → v3[63:0] = B 的 8 个字节
++ *   vadd.vv  v5,v2,v3            → 逐元素相加（8 个独立加法，无进位传递）
++ *   vse8.v   v5,(out)            → 写回 8 字节
++ *
++ *   期望（A = B = {1..8}）：v5 = {2,4,6,8,10,12,14,16}
++ *   波形观察：v2 = 0x0807060504030201，v3 同，v5 = 0x100E0C0A08060402
++ * ------------------------------------------------------------------------ */
++KEEP
++static void vadd_vv_exec(const int8_t *a, const int8_t *b, int8_t *out)
++{
++    __asm__ volatile(
++        "vsetivli zero, 8, e8, m1, ta, ma\n\t"
++        "vle8.v   v2, (%0)\n\t"
++        "vle8.v   v3, (%1)\n\t"
++        ".globl vadd_vv_insn_site\n"
++        "vadd_vv_insn_site:\n\t"
++        "vadd.vv  v5, v2, v3\n\t"
++        "vse8.v   v5, (%2)"
++        :
++        : "r"(a), "r"(b), "r"(out)
++        : "v2", "v3", "v5", "memory"
++    );
++}
++
++/* ---------------------------------------------------------------------------
++ * 待验证的自定义指令：vdot.vv v4, v2, v1
++ *
++ *   机器码 0xC220820B
++ *     funct6=110000  vm=1  vs2=v2  vs1=v1  funct3=000  vd=v4  opcode=0001011
++ *
++ *   vsetivli zero,8,e8,m1,ta,ma  → vl = 8（只激活低 8 个 int8，与 64 位通路对应）
++ *   vle8.v   v2,(A)              → v2 低 8 字节 = A
++ *   vle8.v   v1,(B)              → v1 低 8 字节 = B
++ *   vdot.vv  v4,v2,v1            → 8 项归约，结果写 v4[31:0]，其余清零
++ *   vsetivli zero,4,e32,m1,ta,ma → vl = 4（把 4 个 32 位字全部存出来检验）
++ *   vse32.v  v4,(out)            → 16 字节写回
++ *
++ *   期望：v4 = 0x00000000_00000000_00000000_<result>
++ *         即 v4[31:0] = 点积和，v4[127:32] 全为 0
++ * ------------------------------------------------------------------------ */
++KEEP
++static void vdot_vv_exec(const int8_t *a, const int8_t *b, int32_t *out)
++{
++    __asm__ volatile(
++        "vsetivli zero, 8, e8, m1, ta, ma\n\t"   /* vl = 8：低 8 个 int8  */
++        "vle8.v   v2, (%0)\n\t"
++        "vle8.v   v1, (%1)\n\t"
++        ".globl vdot_vv_insn_site\n"
++        "vdot_vv_insn_site:\n\t"
++        ".word    0xC220820B\n\t"                 /* vdot.vv v4, v2, v1    */
++        "vsetivli zero, 4, e32, m1, ta, ma\n\t"   /* vl = 4：存 4 个 32 位字 */
++        "vse32.v  v4, (%2)"
++        :
++        : "r"(a), "r"(b), "r"(out)
++        : "v1", "v2", "v4", "memory"
++    );
++}
++
++/* ============================ 测试用例 ============================ */
++
++typedef struct {
++    const char *name;
++    int8_t      a[NELEM];
++    int8_t      b[NELEM];
++    int32_t     exp;        /* 期望的 vd[31:0] */
++} vdot_case_t;
++
++static const vdot_case_t kCases[] = {
++    { "pos",  
++        { 1,  2,  3,  4,  5,  6,  7,  8},
++        { 1,  2,  3,  4,  5,  6,  7,  8}, 
++          204     },
++    { "neg",  
++        {-1, -2, -3, -4,  5,  6,  7,  8},
++        { 1,  1,  1,  1,  1,  1,  1,  1},  
++          16      },
++    { "min",  
++        {-128, -128, -128, -128, -128, -128, -128, -128},
++        { 127,  127,  127,  127,  127,  127,  127,  127}, 
++        -130048 },
++    { "max",  {-128, -128, -128, -128, -128, -128, -128, -128},
++              {-128, -128, -128, -128, -128, -128, -128, -128}, 131072 },
++    { "zero", { 1,  0,  3,  0,  5,  0,  7,  0},
++              { 0,  2,  0,  4,  0,  6,  0,  8},  0       },
++};
++
++#define NCASE (sizeof(kCases) / sizeof(kCases[0]))
++
++/* 参照指令 vadd 用同一组数据：A = B = {1..8} */
++static const int8_t kRefA[NELEM] = { 1, 2, 3, 4, 5, 6, 7, 8 };
++static const int8_t kRefB[NELEM] = { 1, 2, 3, 4, 5, 6, 7, 8 };
++
++/* ============================ 输出小工具 ============================ */
++
++static void p_i8s(const int8_t *v, int n)
++{
++    int i;
++    for (i = 0; i < n; i++) printf("%s%d", i ? "," : "", (int)v[i]);
++}
++
++static void p_i32s(const int32_t *v, int n)
++{
++    int i;
++    for (i = 0; i < n; i++) printf("%s%d", i ? "," : "", (int)v[i]);
++}
++
++/* ============================== 主程序 ==============================
++ *
++ * 执行顺序与期望：
++ *   1) enable_vector()            mstatus[10:9] 由 0 变 3
++ *   2) vadd 参照指令              g_add = {2,4,6,8,10,12,14,16}
++ *   3) 逐用例执行 vdot            见文件头【终端期望输出】
++ *   4) 汇总打印 PASS/FAIL
++ * ================================================================= */
++int main(void)
++{
++    unsigned i, k;
++    int pass = 0, fail = 0;
++
++    enable_vector();
++
++    /* ---------- 参照指令：先跑一条标准向量加法，确认向量通路是活的 ---------- */
++    for (i = 0; i < NELEM; i++) g_add[i] = (int8_t)0x5A;
++    vadd_vv_exec(kRefA, kRefB, (int8_t *)g_add);
++    printf("vadd:");
++    for (i = 0; i < NELEM; i++) printf(" %d", (int)g_add[i]);
++    printf("\n");
++
++    /* ---------- 待验证指令：逐用例跑 vdot ---------- */
++    for (k = 0; k < NCASE; k++) {
++        int32_t got[NWORD];
++        int hi_ok, ok;
++
++        for (i = 0; i < NWORD; i++) g_dot[i] = SENT;
++
++        vdot_vv_exec(kCases[k].a, kCases[k].b, (int32_t *)g_dot);
++
++        for (i = 0; i < NWORD; i++) got[i] = g_dot[i];
++
++        /* "其他通道清零"：vd 的低 32 位之外必须全 0 */
++        hi_ok = (got[1] == 0 && got[2] == 0 && got[3] == 0);
++        ok    = (got[0] == kCases[k].exp) && hi_ok;
++
++        if (ok) pass++; else fail++;
++
++        printf("Vdot: T%u %s got=%d exp=%d hi=%s %s\n",
++               k + 1u, kCases[k].name,
++               (int)got[0], (int)kCases[k].exp,
++               hi_ok ? "ok" : "NG",
++               ok ? "PASS" : "FAIL");
++
++        if (!ok) {   /* 只在失败时打印细节，保证正常情况的输出足够短 */
++            printf("   A={");   p_i8s(kCases[k].a, NELEM); printf("}\n");
++            printf("   B={");   p_i8s(kCases[k].b, NELEM); printf("}\n");
++            printf("   vd={");  p_i32s(got, NWORD);        printf("}\n");
++            if (got[0] == (int32_t)SENT)
++                printf("   (vd 未被子令改写，哨兵值 1515870810 —— 指令可能没执行)\n");
++        }
++    }
++
++    printf("PASS=%d FAIL=%d\n", pass, fail);
++
++    return fail ? 1 : 0;      /* 非 0 ⇒ NEMU 报 HIT BAD TRAP */
++}
+\ No newline at end of file
+diff --git a/apps/vdot_bench/Makefile b/apps/vdot_bench/Makefile
+new file mode 100644
+index 00000000..51267476
+--- /dev/null
++++ b/apps/vdot_bench/Makefile
+@@ -0,0 +1,21 @@
++NAME = vdot_bench
++SRCS = vdot_bench.c
++include $(AM_HOME)/Makefile.app
++
++# 向量扩展 + CSR 读写（读改 mstatus）
++CFLAGS += -march=rv64gcv_zicsr_zifencei
++
++# 关键：禁止编译器自动向量化。
++# 我们内联汇编里写死了 v1/v2/v3/v4/v6/v7，若编译器自己也生成向量指令，
++# 这些寄存器的值会被破坏，测量结果也不可信。
++CFLAGS += -fno-tree-vectorize
++
++# 实现选择：0 = 基线（标准 RVV）  1 = vdot 自定义指令
++DOT_IMPL ?= 0
++CFLAGS += -DDOT_IMPL=$(DOT_IMPL)
++
++# 负载规模（仿真太慢时可缩小，例如 REPEAT=1）
++M_ROWS ?= 16
++K_LEN  ?= 512
++REPEAT ?= 2
++CFLAGS += -DM_ROWS=$(M_ROWS) -DK_LEN=$(K_LEN) -DREPEAT=$(REPEAT)
+\ No newline at end of file
+diff --git a/apps/vdot_bench/vdot_bench.c b/apps/vdot_bench/vdot_bench.c
+new file mode 100644
+index 00000000..97220c7c
+--- /dev/null
++++ b/apps/vdot_bench/vdot_bench.c
+@@ -0,0 +1,365 @@
++/* ============================================================================
++ * vdot_bench.c - vdot.vv performance benchmark
++ *
++ * Compare two implementations of the same GEMV workload:
++ *
++ *   DOT_IMPL=0: standard RVV instruction sequence
++ *   DOT_IMPL=1: custom vdot.vv instruction
++ *
++ * The performance window contains only the GEMV workload. It does not contain
++ * printf, scalar reference calculation, result printing, or correctness
++ * checking.
++ *
++ * Build examples:
++ *
++ *   make ARCH=riscv64-xs DOT_IMPL=0
++ *   make ARCH=riscv64-xs DOT_IMPL=1
++ *
++ * The two runs should use the same M_ROWS, K_LEN, REPEAT, compiler options,
++ * and input data. The reported IPC is:
++ *
++ *   IPC = (end_instret - begin_instret) /
++ *         (end_cycle   - begin_cycle)
++ *
++ * The custom instruction has the following encoding:
++ *
++ *   vdot.vv v4, v2, v1 = 0xC220820B
++ *
++ * Its semantic is:
++ *
++ *   result = sum(sign_extend(v2[i]) * sign_extend(v1[i])) for i = 0..7
++ *   v4[31:0] = result
++ *   v4[127:32] = 0
++ *
++ * ==========================================================================*/
++
++#if !defined(__riscv_v) && !defined(__riscv_vector)
++#  error "Please compile this file with -march=rv64gcv"
++#endif
++
++#include <klib.h>
++#include <stdint.h>
++
++/* Workload size. Increase REPEAT when counter-read overhead is significant. */
++#ifndef M_ROWS
++#  define M_ROWS 8
++#endif
++
++#ifndef K_LEN
++#  define K_LEN 128
++#endif
++
++#ifndef REPEAT
++#  define REPEAT 64
++#endif
++
++#define K_STEP 8
++
++/* 0 = standard RVV sequence, 1 = custom vdot.vv. */
++#ifndef DOT_IMPL
++#  define DOT_IMPL 0
++#endif
++
++#if DOT_IMPL == 0
++#  define IMPL_NAME "baseline(RVV)"
++#elif DOT_IMPL == 1
++#  define IMPL_NAME "vdot.vv"
++#else
++#  error "DOT_IMPL must be 0 or 1"
++#endif
++
++#if defined(__GNUC__) && !defined(__clang__)
++#  define KEEP __attribute__((noinline, noclone))
++#else
++#  define KEEP __attribute__((noinline))
++#endif
++
++/* ------------------------------ Data ------------------------------------- */
++
++static int8_t  g_A[M_ROWS * K_LEN];
++static int8_t  g_x[K_LEN];
++static int32_t g_y[M_ROWS];
++static unsigned g_seed = 12345u;
++
++static int8_t rnd8(void)
++{
++    g_seed = g_seed * 1103515245u + 12345u;
++    return (int8_t)((g_seed >> 16) & 0xFFu);
++}
++
++static void init_data(void)
++{
++    unsigned i;
++
++    for (i = 0; i < sizeof(g_A); i++) {
++        g_A[i] = rnd8();
++    }
++
++    for (i = 0; i < K_LEN; i++) {
++        g_x[i] = rnd8();
++    }
++}
++
++/* ------------------------- Performance counters -------------------------- */
++
++typedef struct {
++    uint64_t cycle;
++    uint64_t instret;
++} perf_snapshot_t;
++
++/*
++ * User-mode reads of the standard RISC-V cycle and instret CSRs.
++ *
++ * The memory clobber is a compiler barrier. It prevents the compiler from
++ * moving memory operations from the GEMV workload across the measurement
++ * boundaries. The benchmark is RV64, so one read is sufficient for each CSR.
++ */
++static inline perf_snapshot_t read_perf_counter(void)
++{
++    perf_snapshot_t result;
++
++    __asm__ volatile(
++        "rdcycle   %0\n\t"
++        "rdinstret %1\n\t"
++        : "=r"(result.cycle), "=r"(result.instret)
++        :
++        : "memory"
++    );
++
++    return result;
++}
++
++/* -------------------------- Vector state --------------------------------- */
++
++static void enable_vector(void)
++{
++    unsigned long mstatus;
++
++    __asm__ volatile(
++        "csrr %0, mstatus"
++        : "=r"(mstatus)
++    );
++
++    /* mstatus[10:9] = VS = 3 (Dirty). */
++    mstatus |= (3UL << 9);
++
++    __asm__ volatile(
++        "csrw mstatus, %0"
++        :
++        : "r"(mstatus)
++        : "memory"
++    );
++}
++
++/* ---------------------- One 8-element dot product ------------------------ */
++
++#if DOT_IMPL == 0
++
++/*
++ * vwredsum.vs uses v7[0] as the initial 32-bit accumulator. Clear it once
++ * before the measured GEMV loop. This setup is deliberately outside the
++ * performance window because it is not part of the repeated dot-product
++ * workload.
++ */
++static void dot_init(void)
++{
++    __asm__ volatile(
++        "vsetivli zero, 8, e16, m1, ta, ma\n\t"
++        "vmv.v.i  v7, 0"
++        :
++        :
++        : "v7", "memory"
++    );
++}
++
++/*
++ * Baseline implementation:
++ *
++ *   vsetivli 8,e8
++ *   vle8.v   v2, (a)
++ *   vle8.v   v3, (b)
++ *   vwmul.vv v4, v2, v3
++ *   vsetivli 8,e16
++ *   vwredsum.vs v6, v4, v7
++ *   vsetivli 1,e32
++ *   vmv.x.s  result, v6
++ */
++KEEP
++static int32_t dot8(const int8_t *a, const int8_t *b)
++{
++    long result;
++
++    __asm__ volatile(
++        "vsetivli  zero, 8, e8, m1, ta, ma\n\t"
++        "vle8.v    v2, (%1)\n\t"
++        "vle8.v    v3, (%2)\n\t"
++        "vwmul.vv  v4, v2, v3\n\t"
++        "vsetivli  zero, 8, e16, m1, ta, ma\n\t"
++        "vwredsum.vs v6, v4, v7\n\t"
++        "vsetivli  zero, 1, e32, m1, ta, ma\n\t"
++        "vmv.x.s   %0, v6"
++        : "=r"(result)
++        : "r"(a), "r"(b)
++        : "v2", "v3", "v4", "v6", "memory"
++    );
++
++    return (int32_t)result;
++}
++
++#else
++
++/*
++ * Custom implementation:
++ *
++ *   vsetivli 8,e8
++ *   vle8.v   v2, (a)
++ *   vle8.v   v1, (b)
++ *   vdot.vv  v4, v2, v1
++ *   vsetivli 1,e32
++ *   vmv.x.s  result, v4
++ *
++ * The .word form keeps the test independent of assembler support for the
++ * custom mnemonic. The global label is useful when locating the instruction
++ * in a disassembly or waveform.
++ */
++KEEP
++static int32_t dot8(const int8_t *a, const int8_t *b)
++{
++    long result;
++
++    __asm__ volatile(
++        "vsetivli  zero, 8, e8, m1, ta, ma\n\t"
++        "vle8.v    v2, (%1)\n\t"
++        "vle8.v    v1, (%2)\n\t"
++        ".globl    vdot_vv_insn_site\n"
++        "vdot_vv_insn_site:\n\t"
++        ".word     0xC220820B\n\t"
++        "vsetivli  zero, 1, e32, m1, ta, ma\n\t"
++        "vmv.x.s   %0, v4"
++        : "=r"(result)
++        : "r"(a), "r"(b)
++        : "v1", "v2", "v4", "memory"
++    );
++
++    return (int32_t)result;
++}
++
++#endif
++
++/* ------------------------------ GEMV ------------------------------------- */
++
++/* Keep the workload as a separate function and prevent inlining. */
++KEEP
++static void gemv(void)
++{
++    int r;
++    int k;
++
++    for (r = 0; r < M_ROWS; r++) {
++        int32_t acc = 0;
++        const int8_t *pa = &g_A[r * K_LEN];
++
++        for (k = 0; k < K_LEN; k += K_STEP) {
++            acc += dot8(pa + k, &g_x[k]);
++        }
++
++        g_y[r] = acc;
++    }
++}
++
++/* ----------------------- Correctness reference --------------------------- */
++
++static int32_t scalar_dot(const int8_t *a, const int8_t *b, int n)
++{
++    int32_t acc = 0;
++    int i;
++
++    for (i = 0; i < n; i++) {
++        acc += (int32_t)a[i] * (int32_t)b[i];
++    }
++
++    return acc;
++}
++
++/* Print IPC with three decimal places without requiring floating-point printf. */
++static void print_perf(perf_snapshot_t begin, perf_snapshot_t end)
++{
++    uint64_t cycles = end.cycle - begin.cycle;
++    uint64_t instret = end.instret - begin.instret;
++    uint64_t ipc_milli;
++
++    if (cycles == 0) {
++        printf("perf: cycles=0 instret=%lu ipc=undefined\n",
++               (unsigned long)instret);
++        return;
++    }
++
++    ipc_milli = (instret * 1000 + cycles / 2) / cycles;
++
++    printf("perf: cycles=%lu instret=%lu ipc=%lu.%03lu\n",
++           (unsigned long)cycles,
++           (unsigned long)instret,
++           (unsigned long)(ipc_milli / 1000),
++           (unsigned long)(ipc_milli % 1000));
++}
++
++/* -------------------------------- Main ------------------------------------ */
++
++int main(void)
++{
++    int rep;
++    int i;
++    int32_t sum = 0;
++    int32_t ref0;
++    int correct;
++    perf_snapshot_t perf_begin;
++    perf_snapshot_t perf_end;
++
++    enable_vector();
++    init_data();
++
++#if DOT_IMPL == 0
++    dot_init();
++#endif
++
++    /* This output is outside the performance window. */
++    printf("impl=%s\n", IMPL_NAME);
++
++    /*
++     * Performance window begins immediately before the repeated GEMV
++     * workload. No printf, scalar reference calculation, or comparison is
++     * performed between these two counter snapshots.
++     */
++    perf_begin = read_perf_counter();
++
++    for (rep = 0; rep < REPEAT; rep++) {
++        gemv();
++    }
++
++    perf_end = read_perf_counter();
++
++    /* Performance output is outside the measured region. */
++    print_perf(perf_begin, perf_end);
++
++    /* Correctness checking is also outside the measured region. */
++    for (i = 0; i < M_ROWS; i++) {
++        sum += g_y[i];
++    }
++
++    ref0 = scalar_dot(&g_A[0], g_x, K_LEN);
++    correct = (ref0 == g_y[0]);
++
++    printf("y:");
++    for (i = 0; i < M_ROWS; i++) {
++        printf(" %d", (int)g_y[i]);
++    }
++    printf("\n");
++
++    printf("sum=%d ref0=%d %s\n",
++           (int)sum,
++           (int)ref0,
++           correct ? "ok" : "MISMATCH");
++
++    /* A failed correctness check makes the benchmark result invalid. */
++    return correct ? 0 : 1;
++}
+diff --git a/apps/vdot_stage3/Makefile b/apps/vdot_stage3/Makefile
+new file mode 100644
+index 00000000..bee7fc69
+--- /dev/null
++++ b/apps/vdot_stage3/Makefile
+@@ -0,0 +1,18 @@
++MODE ?= regression
++ifeq ($(MODE),probe)
++NAME = vdot_stage3_probe
++SRCS = probe.c kernels.S
++else ifeq ($(MODE),latency)
++NAME = vdot_stage3_latency
++SRCS = main.c kernels.S
++CFLAGS += -DSTAGE3_LATENCY_ONLY=1
++else
++NAME = vdot_stage3
++SRCS = main.c kernels.S
++CFLAGS += -DSTAGE3_FUNCTIONAL_ONLY=1
++endif
++DST_DIR = $(APP_DIR)/build/$(MODE)/$(ARCH)
++include $(AM_HOME)/Makefile.app
++
++CFLAGS += -march=rv64gcv_zicsr_zifencei -fno-tree-vectorize
++ASFLAGS += -march=rv64gcv_zicsr_zifencei
+diff --git a/apps/vdot_stage3/main.c b/apps/vdot_stage3/main.c
+new file mode 100644
+index 00000000..5be6a8fe
+--- /dev/null
++++ b/apps/vdot_stage3/main.c
+@@ -0,0 +1,157 @@
++#include <klib.h>
++#include <stdint.h>
++
++#define RANDOM_CASES 128
++#define SAMPLES 7
++#ifndef STAGE3_LATENCY_ONLY
++#define STAGE3_LATENCY_ONLY 0
++#endif
++#ifndef STAGE3_FUNCTIONAL_ONLY
++#define STAGE3_FUNCTIONAL_ONLY 0
++#endif
++
++typedef struct {
++  uint64_t cycles;
++  uint64_t instret;
++  int32_t result;
++} measurement_t;
++
++extern void dot_custom(const int8_t *, const int8_t *, int32_t *, unsigned);
++extern void dot_baseline(const int8_t *, const int8_t *, int32_t *);
++extern void chain_custom(unsigned, const int8_t *, const int8_t *, measurement_t *);
++extern void chain_baseline(unsigned, const int8_t *, const int8_t *, measurement_t *);
++extern void counter_overhead(measurement_t *);
++
++static int8_t a[16] __attribute__((aligned(16)));
++static int8_t b[16] __attribute__((aligned(16)));
++static unsigned rng_state = 0x56444f54;
++
++static unsigned next_random(void) {
++  rng_state ^= rng_state << 13;
++  rng_state ^= rng_state >> 17;
++  rng_state ^= rng_state << 5;
++  return rng_state;
++}
++
++static int32_t golden(const int8_t *x, const int8_t *y) {
++  int32_t sum = 0;
++  for (int i = 0; i < 8; i++) sum += (int32_t)x[i] * y[i];
++  return sum;
++}
++
++static int check_vector(const int32_t *out, int32_t expected) {
++  return out[0] == expected && out[1] == 0 && out[2] == 0 && out[3] == 0;
++}
++
++static int functional(void) {
++  unsigned pass = 0, fail = 0;
++  const unsigned total = RANDOM_CASES + 8;
++  for (unsigned k = 0; k < total; k++) {
++    for (unsigned i = 0; i < 16; i++) {
++      a[i] = (int8_t)next_random();
++      b[i] = (int8_t)next_random();
++    }
++    if (k < 8) {
++      for (unsigned i = 0; i < 8; i++) {
++        switch (k) {
++          case 0: a[i] = b[i] = i + 1; break;
++          case 1: a[i] = i < 4 ? -(int)(i + 1) : i + 1; b[i] = 1; break;
++          case 2: a[i] = -128; b[i] = 127; break;
++          case 3: a[i] = b[i] = -128; break;
++          case 4: a[i] = 0; break;
++          case 5: a[i] = b[i] = 127; break;
++          case 6: a[i] = i & 1 ? -128 : 127; b[i] = -1; break;
++          default: a[i] = i == 7 ? -128 : 0; b[i] = -128; break;
++        }
++      }
++    }
++    int32_t expected = golden(a, b);
++    int32_t baseline[4] = {-1, -1, -1, -1};
++    dot_baseline(a, b, baseline);
++    if (check_vector(baseline, expected)) pass++;
++    else {
++      fail++;
++      printf("FAIL baseline case=%u got=%d expected=%d\n", k, baseline[0], expected);
++    }
++    for (unsigned variant = 0; variant < 8; variant++) {
++      int32_t out[4] = {-1, -1, -1, -1};
++      int32_t ref = variant == 5 ? golden(b, b) : expected;
++      if (variant == 6) ref *= 2;
++      dot_custom(a, b, out, variant);
++      if (check_vector(out, ref)) pass++;
++      else {
++        fail++;
++        printf("FAIL custom case=%u variant=%u got=%d expected=%d hi=%d,%d,%d\n",
++               k, variant, out[0], ref, out[1], out[2], out[3]);
++      }
++    }
++    if (k < 8) printf("DIRECTED case=%u result=%d\n", k, expected);
++  }
++  printf("FUNCTIONAL cases=%u variants=8 baseline=1 PASS=%u FAIL=%u seed=0x56444f54\n",
++         total, pass, fail);
++  return fail != 0;
++}
++
++static int32_t chain_golden(unsigned n) {
++  int8_t input[8];
++  for (unsigned i = 0; i < 8; i++) input[i] = i + 1;
++  int32_t result = 0;
++  /* Kernels perform one identical seed dot outside the timed window. */
++  for (unsigned k = 0; k <= n; k++) {
++    result = 0;
++    for (unsigned i = 0; i < 8; i++) result += input[i];
++    uint32_t bits = (uint32_t)result;
++    for (unsigned i = 0; i < 8; i++) {
++      input[i] = i < 4 ? (int8_t)(bits >> (i * 8)) : 0;
++    }
++  }
++  return result;
++}
++
++static int latency(void) {
++  const unsigned lengths[] = {16, 64, 256};
++  int fail = 0;
++  for (unsigned i = 0; i < 16; i++) {
++    a[i] = i + 1;
++    b[i] = 1;
++  }
++  measurement_t warmup;
++  chain_baseline(16, a, b, &warmup);
++  chain_custom(16, a, b, &warmup);
++  printf("LATENCY_CSV sample,n,base_cycles,custom_cycles,base_instret,custom_instret,base_result,custom_result,expected\n");
++  for (unsigned sample = 0; sample < SAMPLES; sample++) {
++    counter_overhead(&warmup);
++    printf("OVH,%u,%lu,%lu\n",
++           sample, (unsigned long)warmup.cycles, (unsigned long)warmup.instret);
++    for (unsigned j = 0; j < sizeof(lengths) / sizeof(lengths[0]); j++) {
++      unsigned n = lengths[j];
++      measurement_t base, custom;
++      if (sample & 1) {
++        chain_custom(n, a, b, &custom);
++        chain_baseline(n, a, b, &base);
++      } else {
++        chain_baseline(n, a, b, &base);
++        chain_custom(n, a, b, &custom);
++      }
++      int32_t expected = chain_golden(n);
++      if (base.result != expected || custom.result != expected) fail++;
++      printf("LAT,%u,%u,%lu,%lu,%lu,%lu,%d,%d,%d\n",
++             sample, n, (unsigned long)base.cycles, (unsigned long)custom.cycles,
++             (unsigned long)base.instret, (unsigned long)custom.instret,
++             base.result, custom.result, expected);
++    }
++  }
++  printf("LATENCY_CHECK FAIL=%d\n", fail);
++  return fail != 0;
++}
++
++int main(void) {
++  unsigned long mstatus;
++  __asm__ volatile("csrr %0, mstatus" : "=r"(mstatus));
++  mstatus |= 3UL << 9;
++  __asm__ volatile("csrw mstatus, %0" : : "r"(mstatus) : "memory");
++  int fail = STAGE3_LATENCY_ONLY ? 0 : functional();
++  if (!STAGE3_FUNCTIONAL_ONLY) fail |= latency();
++  printf("STAGE3 %s\n", fail ? "FAIL" : "PASS");
++  return fail;
++}
+diff --git a/apps/vdot_stage3/kernels.S b/apps/vdot_stage3/kernels.S
+new file mode 100644
+index 00000000..693bd170
+--- /dev/null
++++ b/apps/vdot_stage3/kernels.S
+@@ -0,0 +1,152 @@
++.section .text
++.option norvc
++
++.macro store_result reg
++  vsetivli zero, 4, e32, m1, tu, mu
++  vse32.v \reg, (a2)
++  ret
++.endm
++
++.globl dot_custom
++.type dot_custom, @function
++dot_custom:
++  vsetivli zero, 16, e8, m1, tu, mu
++  vle8.v v2, (a0)
++  vle8.v v1, (a1)
++  vmv.v.i v4, -1
++  vsetivli zero, 8, e8, m1, tu, mu
++  beqz a3, .Ldistinct
++  li t0, 1
++  beq a3, t0, .Lalias1
++  li t0, 2
++  beq a3, t0, .Lalias2
++  li t0, 3
++  beq a3, t0, .Ldest0
++  li t0, 4
++  beq a3, t0, .Ldest31
++  li t0, 5
++  beq a3, t0, .Lallalias
++  li t0, 6
++  beq a3, t0, .Lbacktoback
++  .word 0xc220820b
++.Ldistinct:
++  .globl stage3_vdot_site
++stage3_vdot_site:
++  .word 0xc220820b
++  store_result v4
++.Lalias1:
++  .word 0xc220808b
++  store_result v1
++.Lalias2:
++  .word 0xc220810b
++  store_result v2
++.Ldest0:
++  .word 0xc220800b
++  store_result v0
++.Ldest31:
++  .word 0xc2208f8b
++  store_result v31
++.Lallalias:
++  .word 0xc210808b
++  store_result v1
++.Lbacktoback:
++  .word 0xc220820b
++  .word 0xc220828b
++  vsetivli zero, 4, e32, m1, tu, mu
++  vadd.vv v4, v4, v5
++  store_result v4
++.size dot_custom, .-dot_custom
++
++.globl dot_baseline
++.type dot_baseline, @function
++dot_baseline:
++  vsetivli zero, 4, e32, m1, tu, mu
++  vmv.v.i v4, 0
++  vmv.v.i v6, 0
++  vsetivli zero, 8, e8, m1, tu, mu
++  vle8.v v2, (a0)
++  vle8.v v1, (a1)
++  vwmul.vv v8, v2, v1
++  vsetivli zero, 8, e16, m1, tu, mu
++  vwredsum.vs v4, v8, v6
++  store_result v4
++.size dot_baseline, .-dot_baseline
++
++/* Both chains feed the complete zero-extended result into the next dot.
++ * Setup and input loads are outside the measured window. Each loop unrolls
++ * eight dependent dots, so a0 must be a positive multiple of eight.
++ */
++.macro chain name, baseline
++.globl \name
++.type \name, @function
++\name:
++  vsetivli zero, 4, e32, m1, tu, mu
++  vmv.v.i v6, 0
++  vsetivli zero, 16, e8, m1, tu, mu
++  vle8.v v1, (a1)
++  vle8.v v2, (a2)
++  vsetivli zero, 8, e8, m1, tu, mu
++  /* Start both paths from the SAME full-width result layout. The seed step
++   * is outside the window. Subsequent TU reductions preserve zero high bits,
++   * so the baseline needs no repeated destination-clear instructions.
++   */
++  vwmul.vv v8, v2, v1
++  vsetivli zero, 4, e32, m1, tu, mu
++  vmv.v.i v1, 0
++  vsetivli zero, 8, e16, m1, tu, mu
++  vwredsum.vs v1, v8, v6
++  vsetivli zero, 8, e8, m1, tu, mu
++  srli a0, a0, 3
++  /* XiangShan decodes FENCE as noSpec + blockBack + flushPipe. */
++  fence rw, rw
++  rdcycle t0
++  rdinstret t1
++  fence rw, rw
++1:
++  .rept 8
++  .if \baseline
++    vwmul.vv v8, v2, v1
++    vsetivli zero, 8, e16, m1, tu, mu
++    vwredsum.vs v1, v8, v6
++    vsetivli zero, 8, e8, m1, tu, mu
++  .else
++    .word 0xc220808b
++  .endif
++  .endr
++  addi a0, a0, -1
++  bnez a0, 1b
++  vsetivli zero, 1, e32, m1, tu, mu
++  vmv.x.s t4, v1
++  fence rw, rw
++  rdcycle t2
++  rdinstret t3
++  fence rw, rw
++  sub t2, t2, t0
++  sub t3, t3, t1
++  sd t2, 0(a3)
++  sd t3, 8(a3)
++  sw t4, 16(a3)
++  ret
++.size \name, .-\name
++.endm
++
++chain chain_baseline, 1
++chain chain_custom, 0
++
++.globl counter_overhead
++.type counter_overhead, @function
++counter_overhead:
++  fence rw, rw
++  rdcycle t0
++  rdinstret t1
++  fence rw, rw
++  fence rw, rw
++  rdcycle t2
++  rdinstret t3
++  fence rw, rw
++  sub t2, t2, t0
++  sub t3, t3, t1
++  sd t2, 0(a0)
++  sd t3, 8(a0)
++  ret
++.size counter_overhead, .-counter_overhead
+diff --git a/apps/vdot_stage3/probe.c b/apps/vdot_stage3/probe.c
+new file mode 100644
+index 00000000..3d272ef6
+--- /dev/null
++++ b/apps/vdot_stage3/probe.c
+@@ -0,0 +1,19 @@
++#include <stdint.h>
++
++extern void dot_custom(const int8_t *, const int8_t *, int32_t *, unsigned);
++
++int main(void) {
++  static const int8_t a[16] __attribute__((aligned(16))) = {
++    1, 2, 3, 4, 5, 6, 7, 8, 127, 127, 127, 127, 127, 127, 127, 127
++  };
++  static const int8_t b[16] __attribute__((aligned(16))) = {
++    1, 2, 3, 4, 5, 6, 7, 8, -128, -128, -128, -128, -128, -128, -128, -128
++  };
++  int32_t result[4] = {-1, -1, -1, -1};
++  unsigned long mstatus;
++  __asm__ volatile("csrr %0, mstatus" : "=r"(mstatus));
++  mstatus |= 3UL << 9;
++  __asm__ volatile("csrw mstatus, %0" : : "r"(mstatus) : "memory");
++  dot_custom(a, b, result, 0);
++  return result[0] != 204 || result[1] || result[2] || result[3];
++}

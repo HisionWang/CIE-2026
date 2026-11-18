@@ -1,0 +1,12 @@
+emu compiled at Nov  8 2026, 21:52:12
+[INFO] init for constantin: loaded from init.
+Using simulated 32768B flash
+Core  0's Commit SHA is: ecb3412315, dirty: 1
+Using simulated 8386560MB RAM
+The image is /nfs/home/wanghao/myWork/vdot_submission/bench/hello_stage1.bin
+hello xiangshan, I am wanghao, IP address 172.28.9.108
+Core 0: [32mHIT GOOD TRAP at pc = 0x8000015c
+[0m[35mCore-0 instrCnt = 1696, cycleCnt = 7679, IPC = 0.220862
+[0m[34mSeed=0 Guest cycle spent: 7685 (this will be different from cycleCnt if emu loads a snapshot)
+[0m[34mHost time spent: 10950ms
+[0m

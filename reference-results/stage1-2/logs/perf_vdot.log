@@ -1,0 +1,15 @@
+emu compiled at Nov  8 2026, 21:52:12
+[INFO] init for constantin: loaded from init.
+Using simulated 32768B flash
+Core  0's Commit SHA is: ecb3412315, dirty: 1
+Using simulated 8386560MB RAM
+The image is /nfs/home/wanghao/myWork/vdot_submission/bench/vdot.bin
+impl=vdot.vv
+perf: cycles=38218 instret=31034 ipc=0.812
+y: 31993 25774 158126 203288 -177997 -52188 275628 270630 165776 -364635 31573 113030 -113723 150825 93285 -32346
+sum=779039 ref0=31993 ok
+Core 0: [32mHIT GOOD TRAP at pc = 0x80000374
+[0m[35mCore-0 instrCnt = 98183, cycleCnt = 105924, IPC = 0.926919
+[0m[34mSeed=0 Guest cycle spent: 105930 (this will be different from cycleCnt if emu loads a snapshot)
+[0m[34mHost time spent: 158538ms
+[0m

@@ -1,0 +1,17 @@
+{
+  "suite": "all",
+  "emulator": "/nfs/home/wanghao/myWork/vdot/.deps/xs-env/XiangShan/build/verilator-compile/emu",
+  "emulator_sha256": "e010ece8c448e3a830b9b4268709c2d25100a08cfdcef1a4c1603bd8cd9ebd74",
+  "reference": "/nfs/home/wanghao/myWork/vdot/.deps/xs-env/NEMU/build/riscv64-nemu-interpreter-so",
+  "reference_sha256": "0e106a312eb87b1f9ab68deeac5532adbaa353d20eb3b017bbfcc05a25a74a2a",
+  "boot_sha256": "fea548655a8b6eecacace83e2f4380a18b8aa83bce964c8aae4cffbe2f5a9724",
+  "images": {
+    "regression.bin": "32af26876434f28cb23f8847b68bf214c3b07084e7c9154e839b895729693d20",
+    "latency.bin": "79aa054094fc9fcad7858394cfb22c62b3c8f44adbc08637d405cf6f1278b5a0",
+    "existing.bin": "c988b608cb20fb66d7c758ea1464310c36f64428a8f3c28d343789daad1b2d35",
+    "hello.bin": "aeb0460d355b6425f85e9da355fb60da62ecd5702f899b0eded96f8d2fa45578",
+    "gemv_1.bin": "fc76cf0435bbabfe525d0a9b46723c2046aa72bf657594d88a3ce160422f4c3b",
+    "probe.bin": "0155fdb6fcba6f1e4bf066315bf16dcd02158f532da8803c51c69299d57225c7",
+    "gemv_0.bin": "afd1d453a1e721acee15652dce37de555f598efb6c815fcd72f70935d237672f"
+  }
+}

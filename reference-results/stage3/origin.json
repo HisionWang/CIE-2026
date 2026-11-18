@@ -1,0 +1,22 @@
+{
+  "description": "Validated RTL/NEMU co-simulation results and build metadata.",
+  "files": {
+    "metrics_table.md": "e374c5c0e7b120d4c14eee43a200b32c9b13e84677fc6ca86cf0c7c63d1ef74d",
+    "vadd_waveform.png": "759ee76527b0e12c99704875395d84882755ace397b21beb753710b481c7710d",
+    "tools.json": "389a7af25ac41dd4da4e5060daf0b236470626758aecb0d3c073c424523fe44f",
+    "existing_five_cases.log": "30089df77031806848365293b937c0834ba5c0258d341f9a7fc72bebb51362e9",
+    "hello-identity.json": "b76406fedd6fb0d5dcb06e7dc30bd84305f8795b9694be2f9d024e45da445d03",
+    "binaries.json": "6f0685bff35463870a6dbded9494edfcccfa090f4de3ff4132b9366082c0ff87",
+    "stage3_regression.log": "0566423385af0618b8889ae14b5db27d3a05fec23f59137431dcbabd272ef30f",
+    "latency_serialized.log": "edc743c7c2f0faa061a16cd59947142acd9b0a9796c065721654dcb5fafb425c",
+    "hello.log": "6262fe5147536dfbd1402bf2e72cd2feaf29f3434fe789fc12434ef048b6a2a8",
+    "latency.png": "dbdff3b832539810015ff63a4967eab6582ad6f131074eaf48a9e1c374cfee67",
+    "dependencies.json": "0588f8caa54a6583dee482e4d0277354832d10134751c0e023cb18da47f67aab",
+    "run-all.json": "76b47b3f2d18ab846563303c023ec8170a993f21350b2e925376808216857e9f",
+    "nemu_unit.log": "7af3abba741158070805daafe41e94c1c5210a82dfe90f1be2c8b8769cb42f75",
+    "patched-sources.json": "686df0467c4df192c53a82dcbf71c4269133ccbd94938822cd3d41af9837bf12",
+    "metrics.json": "e8a7663550d46ed97255e141732af02f97ac463c4ca5c7f37c31f30b4d425b10",
+    "vadd_wave_evidence.json": "fd3f983308616ad2f8f1cabe3babbc02fe1119ae6c72bbf95580a9ee8aaee9c6",
+    "latency.csv": "063871de5957c1aaa6da837c66a0bbc9a90c280466088e25e1e94af4cee385bc"
+  }
+}

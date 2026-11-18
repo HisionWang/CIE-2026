@@ -1,0 +1,66 @@
+{
+  "git": {
+    "path": "/usr/bin/git",
+    "version": "git version 2.43.0"
+  },
+  "make": {
+    "path": "/usr/bin/make",
+    "version": "GNU Make 4.3"
+  },
+  "cc": {
+    "path": "/usr/bin/cc",
+    "version": "cc (Ubuntu 13.3.0-6ubuntu2~24.04.1) 13.3.0"
+  },
+  "gcc": {
+    "path": "/usr/bin/gcc",
+    "version": "gcc (Ubuntu 13.3.0-6ubuntu2~24.04.1) 13.3.0"
+  },
+  "g++": {
+    "path": "/usr/bin/g++",
+    "version": "g++ (Ubuntu 13.3.0-6ubuntu2~24.04.1) 13.3.0"
+  },
+  "java": {
+    "path": "/usr/bin/java",
+    "version": "openjdk version \"21.0.13.0.3\" 2026-10-24"
+  },
+  "mill": {
+    "path": "/usr/local/bin/mill",
+    "version": "Mill Build Tool version 0.12.3"
+  },
+  "verilator": {
+    "path": "/usr/local/bin/verilator",
+    "version": "Verilator 5.052 2026-09-05 rev v5.052"
+  },
+  "flex": {
+    "path": "/usr/bin/flex",
+    "version": "flex 2.6.4"
+  },
+  "bison": {
+    "path": "/usr/bin/bison",
+    "version": "bison (GNU Bison) 3.8.2"
+  },
+  "pkg-config": {
+    "path": "/usr/bin/pkg-config",
+    "version": "1.8.1"
+  },
+  "riscv64-unknown-linux-gnu-gcc": {
+    "path": "/nfs/home/maochenxi/backup/riscv/bin/riscv64-unknown-linux-gnu-gcc",
+    "version": "riscv64-unknown-linux-gnu-gcc (gf5fe29c8251) 15.1.0 20250512 (experimental)"
+  },
+  "riscv64-unknown-linux-gnu-objcopy": {
+    "path": "/nfs/home/maochenxi/backup/riscv/bin/riscv64-unknown-linux-gnu-objcopy",
+    "version": "GNU objcopy (GNU Binutils) 2.44.50.20250511"
+  },
+  "riscv64-unknown-linux-gnu-objdump": {
+    "path": "/nfs/home/maochenxi/backup/riscv/bin/riscv64-unknown-linux-gnu-objdump",
+    "version": "GNU objdump (GNU Binutils) 2.44.50.20250511"
+  },
+  "riscv64-unknown-linux-gnu-ld": {
+    "path": "/nfs/home/maochenxi/backup/riscv/bin/riscv64-unknown-linux-gnu-ld",
+    "version": "GNU ld (GNU Binutils) 2.44.50.20250511"
+  },
+  "riscv64-unknown-linux-gnu-ar": {
+    "path": "/nfs/home/maochenxi/backup/riscv/bin/riscv64-unknown-linux-gnu-ar",
+    "version": "GNU ar (GNU Binutils) 2.44.50.20250511"
+  }
+}

@@ -1,0 +1,192 @@
+diff --git a/src/main/scala/xiangshan/backend/decode/Instructions.scala b/src/main/scala/xiangshan/backend/decode/Instructions.scala
+index 0b2f535ab..4a5821b31 100644
+--- a/src/main/scala/xiangshan/backend/decode/Instructions.scala
++++ b/src/main/scala/xiangshan/backend/decode/Instructions.scala
+@@ -25,3 +25,8 @@ object Zimop {
+   def MOP_R  = BitPat("b1?00??0111???????100?????1110011")
+   def MOP_RR = BitPat("b1?00??1??????????100?????1110011")
+ }
++
++object Vdot {
++  // funct6=110000, vm=1, funct3=000, opcode=custom-0
++  def VDOT_VV = BitPat("b1100001??????????000?????0001011")
++}
+diff --git a/src/main/scala/xiangshan/backend/decode/VecDecoder.scala b/src/main/scala/xiangshan/backend/decode/VecDecoder.scala
+index 376419107..d4e77d907 100644
+--- a/src/main/scala/xiangshan/backend/decode/VecDecoder.scala
++++ b/src/main/scala/xiangshan/backend/decode/VecDecoder.scala
+@@ -186,6 +186,15 @@ case class VST(src2: BitPat, fuOp: BitPat, strided: Boolean = false, indexed: Bo
+ 
+ object VecDecoder extends DecodeConstants {
+   val opivv: Array[(BitPat, XSDecodeBase)] = Array(
++    VDOT_VV -> OPIVV(
++      FuType.vialuF,
++      VialuFixType.vdot_vv,
++      T, //写向量寄存器 vd
++      F, //不写 mask 寄存器
++      F, //不写 vxsat
++      UopSplitType.VEC_VVV //两个源操作数为向量（其实都已经默认好了）
++    ),
++
+     VADD_VV         -> OPIVV(FuType.vialuF, VialuFixType.vadd_vv, T, F, F),
+     VSUB_VV         -> OPIVV(FuType.vialuF, VialuFixType.vsub_vv, T, F, F),
+ 
+diff --git a/src/main/scala/xiangshan/backend/decode/isa/bitfield/RiscvInst.scala b/src/main/scala/xiangshan/backend/decode/isa/bitfield/RiscvInst.scala
+index c553020a4..c1d44a945 100644
+--- a/src/main/scala/xiangshan/backend/decode/isa/bitfield/RiscvInst.scala
++++ b/src/main/scala/xiangshan/backend/decode/isa/bitfield/RiscvInst.scala
+@@ -91,7 +91,7 @@ trait BitFieldsVec { this: Riscv32BitInst =>
+   }
+ 
+   def isVecArith = {
+-    this.OPCODE5Bit === xiangshan.backend.decode.isa.bitfield.OPCODE5Bit.OP_V
++    this.OPCODE5Bit === xiangshan.backend.decode.isa.bitfield.OPCODE5Bit.OP_V || this.isVdot
+   }
+ 
+   def isOPIVV = {
+@@ -128,6 +128,13 @@ trait BitFieldsVec { this: Riscv32BitInst =>
+     this.OPCODE === xiangshan.backend.decode.isa.bitfield.OPCODE7Bit.VECTOR_ARITH &&
+       this.FUNCT3 === "b110".U
+   }
++  def isVdot = {
++    this.OPCODE === xiangshan.backend.decode.isa.bitfield.OPCODE7Bit.CUSTOM_0 &&
++    this.FUNCT6 === "b110000".U &&
++    this.VM === 1.U &&
++    this.FUNCT3 === "b000".U
++  }
++
+ }
+ 
+ trait BitFieldsRVK { this: Riscv32BitInst =>
+@@ -194,4 +201,5 @@ object OPCODE5Bit {
+ 
+ object OPCODE7Bit {
+   val VECTOR_ARITH = "b1010111".U
++  val CUSTOM_0     = "b0001011".U
+ }
+diff --git a/src/main/scala/xiangshan/backend/fu/wrapper/VIAluFix.scala b/src/main/scala/xiangshan/backend/fu/wrapper/VIAluFix.scala
+index 75dd676a3..f43275bcd 100644
+--- a/src/main/scala/xiangshan/backend/fu/wrapper/VIAluFix.scala
++++ b/src/main/scala/xiangshan/backend/fu/wrapper/VIAluFix.scala
+@@ -71,7 +71,7 @@ class VIAluSrcTypeModule extends Module {
+     (isVextF4 && (vsewF4 === VSew.e64)) ||
+     (isVextF8 && (vsewF8 === VSew.e64))
+   // Todo: use it
+-  private val illegal = widenIllegal || narrowIllegal || vextIllegal
++
+ 
+   private val intType = Cat(0.U(1.W), isSign)
+ 
+@@ -106,22 +106,37 @@ class VIAluSrcTypeModule extends Module {
+     (format === VialuFixType.FMT.MMM) -> Cat(Vs2IntType.mask, Vs1IntType.mask, VdType.mask),
+   )).asTypeOf(new Vs2Vs1VdType)
+ 
++  private val isVdot = opcode === VialuOpcode.vdot
++  private val vdotTypes =
++  Cat(
++    0.U(1.W), isSign, VSew.e8,   // vs2
++    0.U(1.W), isSign, VSew.e8,   // vs1
++    0.U(1.W), isSign, VSew.e32   // vd
++  ).asTypeOf(new Vs2Vs1VdType)
++
+   private val vs2Type = Mux1H(Seq(
++    isVdot -> vdotTypes.vs2,
+     isDstMask -> maskTypes.vs2,
+     isExt -> Cat(intType, vextSews.vs2),
+     (!isExt && !isDstMask) -> Cat(intType, addSubSews.vs2),
+   ))
+   private val vs1Type = Mux1H(Seq(
++    isVdot -> vdotTypes.vs1,
+     isDstMask -> maskTypes.vs1,
+     isExt -> Cat(intType, vextSews.vs1),
+     (!isExt && !isDstMask) -> Cat(intType, addSubSews.vs1),
+   ))
+   private val vdType = Mux1H(Seq(
++    isVdot -> vdotTypes.vd,
+     isDstMask -> maskTypes.vd,
+     isExt -> Cat(intType, vextSews.vd),
+     (!isExt && !isDstMask) -> Cat(intType, addSubSews.vd),
+   ))
+ 
++  private val vdotIllegal = isVdot && vsew =/= VSew.e8
++  private val illegal = widenIllegal || narrowIllegal || vextIllegal || vdotIllegal
++
++
+   io.out.vs2Type := vs2Type
+   io.out.vs1Type := vs1Type
+   io.out.vdType := vdType
+@@ -130,7 +145,7 @@ class VIAluSrcTypeModule extends Module {
+   io.out.isVextF4 := isVextF4
+   io.out.isVextF8 := isVextF8
+ }
+-
++import yunsuan.vector.alu.VDot64b
+ class VIAluFix(cfg: FuConfig)(implicit p: Parameters) extends VecPipedFuncUnit(cfg) {
+   XSError(io.in.valid && io.in.bits.ctrl.fuOpType === VialuFixType.dummy, "VialuF OpType not supported")
+ 
+@@ -145,6 +160,8 @@ class VIAluFix(cfg: FuConfig)(implicit p: Parameters) extends VecPipedFuncUnit(c
+   private val vs1Split = Module(new VecDataSplitModule(dataWidth, dataWidthOfDataModule))
+   private val oldVdSplit = Module(new VecDataSplitModule(dataWidth, dataWidthOfDataModule))
+   private val vIntFixpAlus = Seq.fill(numVecModule)(Module(new VIntFixpAlu64b))
++  private val vdotUnit = Module(new VDot64b)
++
+   private val mgu = Module(new Mgu(dataWidth))
+   private val mgtu = Module(new Mgtu(dataWidth))
+ 
+@@ -262,6 +279,11 @@ class VIAluFix(cfg: FuConfig)(implicit p: Parameters) extends VecPipedFuncUnit(c
+       mod.io.oldVd := oldVdUsed(i)
+   }
+ 
++  vdotUnit.io.fire := io.in.valid
++  vdotUnit.io.vs1 := vs1Split.io.outVec64b(0)
++  vdotUnit.io.vs2 := vs2Split.io.outVec64b(0)
++
++
+   /**
+    * [[mgu]]'s in connection
+    */
+@@ -272,7 +294,21 @@ class VIAluFix(cfg: FuConfig)(implicit p: Parameters) extends VecPipedFuncUnit(c
+   //private val outEewVs1 = DelayN(eewVs1, latency)
+   private val outEewVs1 = SNReg(eewVs1, latency)
+ 
+-  private val outVdTmp = Cat(vIntFixpAlus.reverse.map(_.io.vd))
++  //private val outVdTmp = Cat(vIntFixpAlus.reverse.map(_.io.vd))
++
++  private val normalVd =
++    Cat(vIntFixpAlus.reverse.map(_.io.vd))
++
++  private val dotResult32 = vdotUnit.io.vd
++  private val dotVd = Cat( 0.U((dataWidth - 32).W), dotResult32)
++
++  private val outIsVdot =
++    VialuFixType.getOpcode(outCtrl.fuOpType) === VialuOpcode.vdot
++
++  private val outVdTmp =
++    Mux(outIsVdot, dotVd, normalVd)
++
++
+   private val outVd = Mux1H(Seq(
+     (outIsVwsllEewVdIs64 || !outIsVwsll) -> outVdTmp,
+     outIsVwsllEewVdIs32 -> Cat(outVdTmp(127,  96), outVdTmp(63, 32), outVdTmp( 95, 64), outVdTmp(31,  0)),
+@@ -317,9 +353,18 @@ class VIAluFix(cfg: FuConfig)(implicit p: Parameters) extends VecPipedFuncUnit(c
+   private val narrowNeedCat = outVecCtrl.vuopIdx(0).asBool && narrow
+   private val outNarrowVd = Mux(narrowNeedCat, Cat(outNarrow, outOldVd(dataWidth / 2 - 1, 0)), Cat(outOldVd(dataWidth - 1, dataWidth / 2), outNarrow))
+   private val outVxsatReal = Mux(narrowNeedCat, Cat(outVxsat(numBytes / 2 - 1, 0), 0.U((numBytes / 2).W)), outVxsat)
+-
+-  private val outEew = Mux(outWiden, outVecCtrl.vsew + 1.U, outVecCtrl.vsew)
+-
++  
++  //private val outIsVdot =
++  //  VialuFixType.getOpcode(outCtrl.fuOpType) === VialuOpcode.vdot
++
++  //private val outEew = Mux(outWiden, outVecCtrl.vsew + 1.U, outVecCtrl.vsew)
++  private val outEew = MuxCase(
++    outVecCtrl.vsew,
++    Seq(
++      outIsVdot -> (outVecCtrl.vsew + 2.U),
++      outWiden  -> (outVecCtrl.vsew + 1.U)
++    )
++  )
+   /*
+    * vl of vmv.x.s is 1
+    */

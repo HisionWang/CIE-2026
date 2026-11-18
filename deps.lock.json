@@ -1,0 +1,29 @@
+{
+  "schema": 1,
+  "repositories": [
+    {"name": "xs-env", "path": ".", "url": "https://github.com/OpenXiangShan/xs-env.git", "commit": "6165bf3cd9cf9574220be81e0aff15390c07ae1e", "patches": []},
+    {"name": "XiangShan", "path": "XiangShan", "url": "https://github.com/OpenXiangShan/XiangShan.git", "commit": "abd0f867a86b66a92d4fc5d3c6d62944725c747f", "patches": ["patches/xiangshan/0001-integrate-vdot.patch", "patches/xiangshan/0002-quiet-performance-debug.patch"]},
+    {"name": "NEMU", "path": "NEMU", "url": "https://github.com/OpenXiangShan/NEMU.git", "commit": "a48a11f208ff81ad765591d83271d1b339fb3861", "patches": ["patches/nemu/0001-add-vdot-reference.patch", "patches/nemu/0002-normalize-vector-store-events.patch"]},
+    {"name": "nexus-am", "path": "nexus-am", "url": "https://github.com/OpenXiangShan/nexus-am.git", "commit": "086a238062fdfb3281b745a537b361983d0154b5", "patches": ["patches/nexus-am/0001-add-vdot-applications.patch"]},
+    {"name": "DRAMsim3", "path": "DRAMsim3", "url": "https://github.com/OpenXiangShan/DRAMsim3.git", "commit": "1d2a9bf6da8e050d975ef2669c42faa93943f489", "patches": []},
+    {"name": "rocket-chip", "path": "XiangShan/rocket-chip", "url": "https://github.com/OpenXiangShan/rocket-chip.git", "commit": "46f1efefa1ff431bffe3262e4830bc50316842f4", "patches": ["patches/rocket-chip/0001-define-vdot-encoding.patch"]},
+    {"name": "utility", "path": "XiangShan/utility", "url": "https://github.com/OpenXiangShan/Utility.git", "commit": "fcb82239ad34510a22de26452a872ad7779fdcb4", "patches": []},
+    {"name": "huancun", "path": "XiangShan/huancun", "url": "https://github.com/OpenXiangShan/HuanCun.git", "commit": "65ef077373ecf398b4cecdea06b65ef9b8d79044", "patches": []},
+    {"name": "coupledL2", "path": "XiangShan/coupledL2", "url": "https://github.com/OpenXiangShan/CoupledL2.git", "commit": "6b58820df241000d02babda820e1f4d84a372985", "patches": []},
+    {"name": "openLLC", "path": "XiangShan/openLLC", "url": "https://github.com/OpenXiangShan/OpenLLC.git", "commit": "9e6f78209b2f215fb9f6a8f0de250995ff3ab63d", "patches": []},
+    {"name": "yunsuan", "path": "XiangShan/yunsuan", "url": "https://github.com/OpenXiangShan/YunSuan.git", "commit": "955921186e34bb8915806582a238181a6dc3435c", "patches": ["patches/yunsuan/0001-add-eight-element-dot-unit.patch"]},
+    {"name": "fudian", "path": "XiangShan/fudian", "url": "https://github.com/OpenXiangShan/fudian.git", "commit": "e1bd4695ca7beb36a5ce7357e9527ad9e95b9ec1", "patches": []},
+    {"name": "ChiselAIA", "path": "XiangShan/ChiselAIA", "url": "https://github.com/OpenXiangShan/ChiselAIA.git", "commit": "e73ecdff84310cbb935f7b3737dde4456fcda3ff", "patches": []},
+    {"name": "ChiselIOPMP", "path": "XiangShan/ChiselIOPMP", "url": "https://github.com/OpenXiangShan/ChiselIOPMP.git", "commit": "09def1a7efa4707a74b7f31fe0a1c254b0940b78", "patches": []},
+    {"name": "difftest", "path": "XiangShan/difftest", "url": "https://github.com/OpenXiangShan/difftest.git", "commit": "f9d0bb858c18133984a5efd476f59989c69cb23f", "patches": []},
+    {"name": "ready-to-run", "path": "XiangShan/ready-to-run", "url": "https://github.com/OpenXiangShan/ready-to-run.git", "commit": "e79a6313ecb05b3beb85954baf555bcfe427eae9", "patches": []},
+    {"name": "cde", "path": "XiangShan/rocket-chip/cde", "url": "https://github.com/chipsalliance/cde.git", "commit": "52768c97a27b254c0cc0ac9401feb55b29e18c28", "patches": []},
+    {"name": "hardfloat", "path": "XiangShan/rocket-chip/hardfloat", "url": "https://github.com/ucb-bar/berkeley-hardfloat.git", "commit": "d93aa570806013dea479a92ba9bb33d1f2d4f69f", "patches": []},
+    {"name": "openNCB", "path": "XiangShan/openLLC/openNCB", "url": "https://github.com/OpenXiangShan/OpenNCB.git", "commit": "5073e2c2efe19d71d11003df00425492067c4934", "patches": []},
+    {"name": "nanopb", "path": "NEMU/resource/nanopb", "url": "https://github.com/nanopb/nanopb.git", "commit": "bb3513956911e19a68a4690534b17d4b1a4d0ce7", "patches": []},
+    {"name": "LibCheckpoint", "path": "NEMU/resource/LibCheckpoint", "url": "https://github.com/OpenXiangShan/LibCheckpoint.git", "commit": "1d8905cc2803c242ef257569128c2e68bf4272aa", "patches": []},
+    {"name": "checkpoint-nanopb", "path": "NEMU/resource/LibCheckpoint/resource/nanopb", "url": "https://github.com/nanopb/nanopb", "commit": "671672b4d7994a9b07a307ae654885c7202ae886", "patches": []},
+    {"name": "LibCheckpointAlpha", "path": "NEMU/resource/gcpt_restore", "url": "https://github.com/OpenXiangShan/LibCheckpointAlpha.git", "commit": "5169da768d18f4682a489eaabe7c071df6d6ef88", "patches": []},
+    {"name": "softfloat", "path": "NEMU/resource/softfloat/repo", "url": "https://github.com/ucb-bar/berkeley-softfloat-3.git", "commit": "32eb3295a3c814c1551f94ebc29eed1dec3cb3b1", "patches": []}
+  ]
+}

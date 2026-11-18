@@ -1,0 +1,110 @@
+{
+  "samples": 7,
+  "window_summary": [
+    {
+      "n": 16,
+      "base_median_cycles": 413,
+      "custom_median_cycles": 173,
+      "raw_speedup": 2.38728323699422,
+      "base_min": 413,
+      "base_max": 413,
+      "custom_min": 173,
+      "custom_max": 173,
+      "base_instret": 74,
+      "custom_instret": 26
+    },
+    {
+      "n": 64,
+      "base_median_cycles": 1421,
+      "custom_median_cycles": 461,
+      "raw_speedup": 3.0824295010845986,
+      "base_min": 1421,
+      "base_max": 1421,
+      "custom_min": 461,
+      "custom_max": 461,
+      "base_instret": 278,
+      "custom_instret": 86
+    },
+    {
+      "n": 256,
+      "base_median_cycles": 5453,
+      "custom_median_cycles": 1613,
+      "raw_speedup": 3.3806571605703657,
+      "base_min": 5453,
+      "base_max": 5453,
+      "custom_min": 1613,
+      "custom_max": 1613,
+      "base_instret": 1094,
+      "custom_instret": 326
+    }
+  ],
+  "paired_slopes": [
+    {
+      "sample": 0,
+      "base_cycles_per_dot": 21.0,
+      "custom_cycles_per_dot": 6.0,
+      "speedup": 3.5
+    },
+    {
+      "sample": 1,
+      "base_cycles_per_dot": 21.0,
+      "custom_cycles_per_dot": 6.0,
+      "speedup": 3.5
+    },
+    {
+      "sample": 2,
+      "base_cycles_per_dot": 21.0,
+      "custom_cycles_per_dot": 6.0,
+      "speedup": 3.5
+    },
+    {
+      "sample": 3,
+      "base_cycles_per_dot": 21.0,
+      "custom_cycles_per_dot": 6.0,
+      "speedup": 3.5
+    },
+    {
+      "sample": 4,
+      "base_cycles_per_dot": 21.0,
+      "custom_cycles_per_dot": 6.0,
+      "speedup": 3.5
+    },
+    {
+      "sample": 5,
+      "base_cycles_per_dot": 21.0,
+      "custom_cycles_per_dot": 6.0,
+      "speedup": 3.5
+    },
+    {
+      "sample": 6,
+      "base_cycles_per_dot": 21.0,
+      "custom_cycles_per_dot": 6.0,
+      "speedup": 3.5
+    }
+  ],
+  "slope_base_median": 21.0,
+  "slope_custom_median": 6.0,
+  "slope_speedup_median": 3.5,
+  "counter_overhead_cycles": [
+    65,
+    65,
+    65,
+    65,
+    65,
+    65,
+    65
+  ],
+  "counter_overhead_instret": [
+    4,
+    4,
+    4,
+    4,
+    4,
+    4,
+    4
+  ],
+  "functional_pass": 1224,
+  "nemu_random_pass": 2048,
+  "nemu_illegal_pass": 9,
+  "store_abi_pass": 168
+}

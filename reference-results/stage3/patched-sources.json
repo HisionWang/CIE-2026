@@ -1,0 +1,175 @@
+[
+  {
+    "name": "xs-env",
+    "path": ".",
+    "commit": "6165bf3cd9cf9574220be81e0aff15390c07ae1e",
+    "files": {}
+  },
+  {
+    "name": "XiangShan",
+    "path": "XiangShan",
+    "commit": "abd0f867a86b66a92d4fc5d3c6d62944725c747f",
+    "files": {
+      "src/main/scala/xiangshan/backend/decode/Instructions.scala": "cfcf07037c55e5d830a0face164b64f56db4b914f08d0b7e7d127c107ea21ad7",
+      "src/main/scala/xiangshan/backend/decode/VecDecoder.scala": "82dc7ae75ab65e93a02c168c6d11521f6c0b5f918eba9aa18543d29e7c6c73ad",
+      "src/main/scala/xiangshan/backend/decode/isa/bitfield/RiscvInst.scala": "8629a6f4011df9c234aafaa8bdc15ccc8e24832de1d1819d3981428f52ded323",
+      "src/main/scala/xiangshan/backend/fu/wrapper/VIAluFix.scala": "4957e79ebc76a62a4addd77659464bef324f7d882b866f2fc80ad4c02a96fe6c",
+      "src/main/scala/xiangshan/Parameters.scala": "383f1960450564180ad51a3e5c95ad22ace3c71924b083d561cc1d4712210df9"
+    }
+  },
+  {
+    "name": "NEMU",
+    "path": "NEMU",
+    "commit": "a48a11f208ff81ad765591d83271d1b339fb3861",
+    "files": {
+      "src/isa/riscv64/include/isa-all-instr.h": "14d866d3b6424556bae995e8881ae586cca024c84f6d227c08fe655fd5a210d8",
+      "src/isa/riscv64/instr/decode.c": "e59c8445560cd37d6b967f86e005fae5b752041d869545ab8f523aa19dc24a43",
+      "src/isa/riscv64/instr/rvv/vcompute.h": "53b524f2729d21118162673e4747e813d0f3572ca23c914aca7264bd43ef331b",
+      "src/memory/paddr.c": "09a3aaa127d148cd508fef6862d25e6c841134c51592271aee2829b2dfbe31ea"
+    }
+  },
+  {
+    "name": "nexus-am",
+    "path": "nexus-am",
+    "commit": "086a238062fdfb3281b745a537b361983d0154b5",
+    "files": {
+      "apps/hello_stage1/Makefile": "2b13b6c49b84aa035e5a9c7368f5f7bb6dec553e7968ae708565b7f5c1a85be0",
+      "apps/hello_stage1/hello_stage1.c": "f888539c414f6d4473a40d9b63db8ca80feee18f2fa560be14b64990ae6164ff",
+      "apps/vdot/Makefile": "0614bb4ea45d7ff0e47da5378a9f960fe478fb01ebe8fc85770b5fa6aafc068e",
+      "apps/vdot/vdot_test.c": "e5a233550495b09d4594c18f3a9fbf2928f9503acf08dc363f7bff642725fa9c",
+      "apps/vdot_bench/Makefile": "6019e7bd03bf4384df0511ef828219a935020e792d8c61101108ca9bb4859bfd",
+      "apps/vdot_bench/vdot_bench.c": "eca9a5da7cc9b3be987f8ca1bbe14f74999883e29b5263ecd7c42f2ce10bd7da",
+      "apps/vdot_stage3/Makefile": "e10d040f31dea8bc315c45d3bd719cbb5d46a0112d6c2fe1a2bac8af4aa97557",
+      "apps/vdot_stage3/main.c": "026cab6eca58b0cfc689bf71ee16c7a5839ea7c26fe74d9e3a321addc0693488",
+      "apps/vdot_stage3/kernels.S": "261347bd4d6ce0ef695a6bc310cbcfbbc09c0f6de3cff6b0a84c0cf29dd983cc",
+      "apps/vdot_stage3/probe.c": "02e0ed930204fcd82ad3f483ec89ca8a82c97e614cd531400883b87a43614557"
+    }
+  },
+  {
+    "name": "DRAMsim3",
+    "path": "DRAMsim3",
+    "commit": "1d2a9bf6da8e050d975ef2669c42faa93943f489",
+    "files": {}
+  },
+  {
+    "name": "rocket-chip",
+    "path": "XiangShan/rocket-chip",
+    "commit": "46f1efefa1ff431bffe3262e4830bc50316842f4",
+    "files": {
+      "src/main/scala/rocket/Instructions.scala": "60d1e99442332f246fde55ff4e7f82e9c4f83c0f537390a7e75ca519a0422faf"
+    }
+  },
+  {
+    "name": "utility",
+    "path": "XiangShan/utility",
+    "commit": "fcb82239ad34510a22de26452a872ad7779fdcb4",
+    "files": {}
+  },
+  {
+    "name": "huancun",
+    "path": "XiangShan/huancun",
+    "commit": "65ef077373ecf398b4cecdea06b65ef9b8d79044",
+    "files": {}
+  },
+  {
+    "name": "coupledL2",
+    "path": "XiangShan/coupledL2",
+    "commit": "6b58820df241000d02babda820e1f4d84a372985",
+    "files": {}
+  },
+  {
+    "name": "openLLC",
+    "path": "XiangShan/openLLC",
+    "commit": "9e6f78209b2f215fb9f6a8f0de250995ff3ab63d",
+    "files": {}
+  },
+  {
+    "name": "yunsuan",
+    "path": "XiangShan/yunsuan",
+    "commit": "955921186e34bb8915806582a238181a6dc3435c",
+    "files": {
+      "src/main/scala/yunsuan/encoding/Opcode/VialuOpcode.scala": "626fdca6695b89ac66403f9db77c44677962091cf9917c50b813c7953e64bc73",
+      "src/main/scala/yunsuan/package.scala": "4cc5ee0f3dc45a3ec3a999ac65039f0224e235a22cd64224ed181b5214a09dee",
+      "src/main/scala/yunsuan/vector/VectorALU/VAluDecode.scala": "255561ae8de933e7705f8bd1383e8795981877ed2f11ccf9a4558917e1289607",
+      "src/main/scala/yunsuan/vector/VectorALU/VDot64b.scala": "534da3ef92d32da55718dc8ede54411971cd0db622cb8d3550dc4622fc1fb87a"
+    }
+  },
+  {
+    "name": "fudian",
+    "path": "XiangShan/fudian",
+    "commit": "e1bd4695ca7beb36a5ce7357e9527ad9e95b9ec1",
+    "files": {}
+  },
+  {
+    "name": "ChiselAIA",
+    "path": "XiangShan/ChiselAIA",
+    "commit": "e73ecdff84310cbb935f7b3737dde4456fcda3ff",
+    "files": {}
+  },
+  {
+    "name": "ChiselIOPMP",
+    "path": "XiangShan/ChiselIOPMP",
+    "commit": "09def1a7efa4707a74b7f31fe0a1c254b0940b78",
+    "files": {}
+  },
+  {
+    "name": "difftest",
+    "path": "XiangShan/difftest",
+    "commit": "f9d0bb858c18133984a5efd476f59989c69cb23f",
+    "files": {}
+  },
+  {
+    "name": "ready-to-run",
+    "path": "XiangShan/ready-to-run",
+    "commit": "e79a6313ecb05b3beb85954baf555bcfe427eae9",
+    "files": {}
+  },
+  {
+    "name": "cde",
+    "path": "XiangShan/rocket-chip/cde",
+    "commit": "52768c97a27b254c0cc0ac9401feb55b29e18c28",
+    "files": {}
+  },
+  {
+    "name": "hardfloat",
+    "path": "XiangShan/rocket-chip/hardfloat",
+    "commit": "d93aa570806013dea479a92ba9bb33d1f2d4f69f",
+    "files": {}
+  },
+  {
+    "name": "openNCB",
+    "path": "XiangShan/openLLC/openNCB",
+    "commit": "5073e2c2efe19d71d11003df00425492067c4934",
+    "files": {}
+  },
+  {
+    "name": "nanopb",
+    "path": "NEMU/resource/nanopb",
+    "commit": "bb3513956911e19a68a4690534b17d4b1a4d0ce7",
+    "files": {}
+  },
+  {
+    "name": "LibCheckpoint",
+    "path": "NEMU/resource/LibCheckpoint",
+    "commit": "1d8905cc2803c242ef257569128c2e68bf4272aa",
+    "files": {}
+  },
+  {
+    "name": "checkpoint-nanopb",
+    "path": "NEMU/resource/LibCheckpoint/resource/nanopb",
+    "commit": "671672b4d7994a9b07a307ae654885c7202ae886",
+    "files": {}
+  },
+  {
+    "name": "LibCheckpointAlpha",
+    "path": "NEMU/resource/gcpt_restore",
+    "commit": "5169da768d18f4682a489eaabe7c071df6d6ef88",
+    "files": {}
+  },
+  {
+    "name": "softfloat",
+    "path": "NEMU/resource/softfloat/repo",
+    "commit": "32eb3295a3c814c1551f94ebc29eed1dec3cb3b1",
+    "files": {}
+  }
+]

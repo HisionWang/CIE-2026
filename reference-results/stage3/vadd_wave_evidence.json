@@ -1,0 +1,11 @@
+{
+  "lane": "TOP.SimTop.cpu.l_soc.core_with_l2.core.backend.inner_vfExuBlock.exus_2.VialuFix",
+  "input_cycle": 1633,
+  "output_cycle": 1634,
+  "execution_latency_cycles": 1,
+  "fu_op_type": "0x040",
+  "vs1_low64": "0x0807060504030201",
+  "vs2_low64": "0x0807060504030201",
+  "vd_low64": "0x100e0c0a08060402",
+  "note": "Standard vadd.vv; upper tail follows ta policy, not vdot zeroing."
+}

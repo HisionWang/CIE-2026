@@ -1,0 +1,50 @@
+#!/usr/bin/env python3
+"""One entry point for the pinned-source vdot submission workflow."""
+
+import argparse
+import subprocess
+import sys
+
+from common import ROOT, environment, main_guard
+
+
+def main():
+    parser = argparse.ArgumentParser(description=__doc__)
+    parser.add_argument("command", nargs="?", default="all",
+                        choices=("all", "fetch", "patch", "doctor", "build", "test",
+                                 "analyze", "check", "selftest", "package"))
+    parser.add_argument("--cache", help="Optional read-only xs-env Git object cache")
+    args, extra = parser.parse_known_args()
+    scripts = {
+        "fetch": "fetch_deps.py", "patch": "apply_patches.py", "doctor": "doctor.py",
+        "build": "build.py", "test": "run_tests.py", "analyze": "analyze.py",
+        "package": "package.py",
+    }
+    cache = ["--cache", args.cache] if args.cache else []
+
+    def step(command, options=()):
+        if command == "check":
+            argv = [sys.executable, "-c", "from apply_patches import check_sources; check_sources()"]
+            cwd = ROOT / "scripts"
+        elif command == "selftest":
+            argv = [sys.executable, "-m", "unittest", "discover",
+                    "-s", "tests", "-p", "test_scripts.py", "-v"]
+            cwd = ROOT
+        else:
+            argv = [sys.executable, ROOT / "scripts" / scripts[command], *options]
+            cwd = ROOT
+        subprocess.run(argv, cwd=cwd, env=environment(), check=True)
+
+    if args.command == "all":
+        if extra:
+            parser.error(f"Unknown arguments: {' '.join(extra)}")
+        for command in ("fetch", "patch", "build", "test", "analyze"):
+            step(command, cache if command == "fetch" else [])
+    else:
+        if args.cache and args.command != "fetch":
+            parser.error("--cache applies only to all/fetch")
+        step(args.command, cache + extra if args.command == "fetch" else extra)
+
+
+if __name__ == "__main__":
+    main_guard(main)
