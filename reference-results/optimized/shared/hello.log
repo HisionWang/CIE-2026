@@ -1,0 +1,18 @@
+emu compiled at Dec 15 2026, 15:53:17
+[INFO] init for constantin: loaded from init.
+Using simulated 32768B flash
+use /nfs/home/wanghao/myWork/CIE-2026/.build/chip/shared/meta/boot.bin as flash bin
+Core  0's Commit SHA is: abd0f867a8, dirty: 1
+Using simulated 128MB RAM
+The image is /nfs/home/wanghao/myWork/CIE-2026/.build/chip/shared/meta/images/hello.bin
+The reference model is /nfs/home/wanghao/myWork/CIE-2026/.build/chip/shared/xs-env/NEMU/build/riscv64-nemu-interpreter-so
+The first instruction of core 0 has commited. Difftest enabled. 
+[1;34m[src/monitor/image_loader.c:205,load_img] Loading flash image: /nfs/home/wanghao/myWork/CIE-2026/.build/chip/shared/meta/boot.bin
+[0m
+[1;34m[src/monitor/image_loader.c:250,load_img] Read 16 bytes from file /nfs/home/wanghao/myWork/CIE-2026/.build/chip/shared/meta/boot.bin to 0x0xf0000000[0m
+hello xiangshan, I am wanghao, IP address 172.28.9.108
+Core 0: [32mHIT GOOD TRAP at pc = 0x8000015c
+[0m[35mCore-0 instrCnt = 1696, cycleCnt = 7679, IPC = 0.220862
+[0m[34mSeed=0 Guest cycle spent: 7685 (this will be different from cycleCnt if emu loads a snapshot)
+[0m[34mHost time spent: 130459ms
+[0m

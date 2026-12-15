@@ -1,0 +1,39 @@
+emu compiled at Dec 15 2026, 15:49:38
+[INFO] init for constantin: loaded from init.
+Using simulated 32768B flash
+use /nfs/home/wanghao/myWork/CIE-2026/.build/chip/pipe/meta/boot.bin as flash bin
+Core  0's Commit SHA is: abd0f867a8, dirty: 1
+Using simulated 128MB RAM
+The image is /nfs/home/wanghao/myWork/CIE-2026/.build/chip/pipe/meta/images/throughput.bin
+The reference model is /nfs/home/wanghao/myWork/CIE-2026/.build/chip/pipe/xs-env/NEMU/build/riscv64-nemu-interpreter-so
+The first instruction of core 0 has commited. Difftest enabled. 
+[1;34m[src/monitor/image_loader.c:205,load_img] Loading flash image: /nfs/home/wanghao/myWork/CIE-2026/.build/chip/pipe/meta/boot.bin
+[0m
+[1;34m[src/monitor/image_loader.c:250,load_img] Read 16 bytes from file /nfs/home/wanghao/myWork/CIE-2026/.build/chip/pipe/meta/boot.bin to 0x0xf0000000[0m
+STREAM,0,16,147,91,44,24,1569752543
+STREAM,0,64,362,166,164,84,1964350747
+STREAM,0,256,1156,331,644,324,2551421925
+STREAM,1,16,146,91,44,24,1075890260
+STREAM,1,64,349,140,164,84,1053248126
+STREAM,1,256,1157,332,644,324,96607859
+STREAM,2,16,147,91,44,24,220932976
+STREAM,2,64,348,139,164,84,4274838013
+STREAM,2,256,1156,331,644,324,3625842662
+STREAM,3,16,146,92,44,24,3815270333
+STREAM,3,64,352,139,164,84,2914092644
+STREAM,3,256,1156,331,644,324,3635962049
+STREAM,4,16,146,91,44,24,2614463307
+STREAM,4,64,348,139,164,84,3472315684
+STREAM,4,256,1160,331,644,324,3930204554
+STREAM,5,16,147,92,44,24,3619540376
+STREAM,5,64,348,139,164,84,1297709539
+STREAM,5,256,1157,331,644,324,2576831539
+STREAM,6,16,146,92,44,24,1281966528
+STREAM,6,64,349,140,164,84,3428900631
+STREAM,6,256,1157,332,644,324,1253504236
+STREAM_CHECK windows=21 chains=8 FAIL=0
+Core 0: [32mHIT GOOD TRAP at pc = 0x8000056c
+[0m[35mCore-0 instrCnt = 118274, cycleCnt = 167689, IPC = 0.705318
+[0m[34mSeed=0 Guest cycle spent: 167695 (this will be different from cycleCnt if emu loads a snapshot)
+[0m[34mHost time spent: 985362ms
+[0m

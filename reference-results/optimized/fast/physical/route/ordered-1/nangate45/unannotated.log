@@ -1,0 +1,25 @@
+Found 23 unannotated drivers.
+ VDD
+ VSS
+ reset
+ _5483_/QN
+ _5484_/QN
+ _5485_/QN
+ _5486_/QN
+ _5487_/QN
+ _5488_/QN
+ _5489_/QN
+ _5490_/QN
+ _5491_/QN
+ _5492_/QN
+ _5493_/QN
+ _5494_/QN
+ _5495_/QN
+ _5496_/QN
+ _5497_/QN
+ _5498_/QN
+ _5499_/QN
+ _5500_/QN
+ _5501_/QN
+ clkload0/Z
+Found 0 partially unannotated drivers.

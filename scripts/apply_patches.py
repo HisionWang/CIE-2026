@@ -7,17 +7,27 @@ from pathlib import Path
 from common import BUILD, DEPS, ROOT, git, load_lock, main_guard, require, run, sha256, write_json
 
 
-def check_payload():
-    checksums = json.loads((ROOT / "patches/checksums.json").read_text())
+def patch_root(original):
+    return ROOT / ("patches/original" if original else "patches")
+
+
+def patch_path(patch, original):
+    archived = patch_root(original) / Path(patch).relative_to("patches")
+    # The nexus-am application patch is identical at both revisions.
+    return archived if archived.exists() else ROOT / patch
+
+
+def check_payload(original=False):
+    checksums = json.loads((patch_root(original) / "checksums.json").read_text())
     listed = {patch for repo in load_lock() for patch in repo["patches"]}
     require(listed == set(checksums), "Patch lock and checksums disagree")
     for patch, digest in checksums.items():
-        require(sha256(ROOT / patch) == digest, f"Patch checksum mismatch: {patch}")
+        require(sha256(patch_path(patch, original)) == digest, f"Patch checksum mismatch: {patch}")
 
 
-def check_sources():
-    check_payload()
-    expected = json.loads((ROOT / "patches/expected-files.json").read_text())
+def check_sources(original=False):
+    check_payload(original)
+    expected = json.loads((patch_root(original) / "expected-files.json").read_text())
     records = []
     for repo in load_lock():
         target = DEPS / repo["path"]
@@ -38,14 +48,14 @@ def check_sources():
     print(f"SOURCE CHECK PASS repositories={len(records)}")
 
 
-def apply():
-    check_payload()
+def apply(original=False):
+    check_payload(original)
     for repo in load_lock():
         target = DEPS / repo["path"]
         require(git(target, "rev-parse", "HEAD") == repo["commit"],
                 f"Wrong base for patching: {target}")
         for name in repo["patches"]:
-            patch = ROOT / name
+            patch = patch_path(name, original)
             reversed_patch = run(["git", "-C", target, "apply", "--reverse",
                                   "--check", patch], allowed_failure=True, quiet=True)
             if reversed_patch.returncode == 0:
@@ -53,7 +63,7 @@ def apply():
                 continue
             run(["git", "-C", target, "apply", "--check", patch])
             run(["git", "-C", target, "apply", patch])
-    check_sources()
+    check_sources(original)
     print("PATCH PASS")
 
 

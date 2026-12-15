@@ -1,0 +1,93 @@
+{
+  "build": {
+    "emu": {
+      "architecture": "fast",
+      "wakeup": "0",
+      "config": "MinimalConfig",
+      "num_cores": 1,
+      "trace": "0",
+      "dramsim3": 0,
+      "source": "e9a514d3693e29a3cef6e0020f28020084f1be4eb10194119402a6876ce3da4b",
+      "rtl": {
+        "VIAluFix": "761b0ea54af7d44a9d877fac84be5d4707d12da4ba9ab41f2c32f7e38198ff83",
+        "VIMacU": "557b9e5c1a2804cae80ee48c60b2a222f52ffc096b5924d6501c545674966972",
+        "VDotFold": "a6cfaa7a51466aafbce44beee726cefd9d73917287edf4031c9c52e61cb59249",
+        "BypassNetwork": "79c2c86b3d9bb14fc355d20e53d52e445753130184df348f6cda825a29056d0f",
+        "Scheduler_2": "3df11c18a50dfc58af6e64da6f3c8ae01289522d173c912471e29dfc8d3b23fa",
+        "VDot64b": "c7a5c666f97b3e8def0a28487446dd88b3ab4e17f6c3b65a024455c401ec8152"
+      },
+      "files": {
+        "emu": "541a8f037b0e8b65c31b5ddfb62e567e150b13fb9a1bef900f0b16224625f169"
+      }
+    },
+    "nemu": {
+      "source": "70a0f5444056caf68c96f63f64634f85ce8a3fbd93535680061f18da72b6b44f",
+      "files": {
+        "riscv64-nemu-interpreter-so": "7b13bd48d9724b6a926f0871a837059d581c695dae4f59d0b631079727743db5"
+      }
+    },
+    "apps": {
+      "source": "b37005be0f140092881a543eff06a68f1a853f030f0ed7472fa516d31b1a6a54",
+      "files": {
+        "boot.bin": "fea548655a8b6eecacace83e2f4380a18b8aa83bce964c8aae4cffbe2f5a9724",
+        "hello.bin": "aeb0460d355b6425f85e9da355fb60da62ecd5702f899b0eded96f8d2fa45578",
+        "hello.elf": "ae2fd710008ceb44bdcd17fe5844bf421b2c15ca96868d4eba4af0b63e3d6b98",
+        "hello.txt": "e35e70a91357f1e0119dccd2d338c9d9fed01cbdc5b4675ed3836d21be2cc061",
+        "existing.bin": "c988b608cb20fb66d7c758ea1464310c36f64428a8f3c28d343789daad1b2d35",
+        "existing.elf": "30acc3a6cf4b75495b2a6ee50511f26d422b25b7332809b68d0e673d9f875291",
+        "existing.txt": "293f1a310b4fdd5bddd46187297cffda1e041d1f477b638cc3f1572f2f580c38",
+        "regression.bin": "32af26876434f28cb23f8847b68bf214c3b07084e7c9154e839b895729693d20",
+        "regression.elf": "e5030f23ed7184ebcb5742ff210d43bebb67515034540522c996d3160e3e9160",
+        "regression.txt": "a2a0da7c7b80e7adb055b7fde9832ccf5fef4faad600897e13f5d04a54058cab",
+        "latency.bin": "79aa054094fc9fcad7858394cfb22c62b3c8f44adbc08637d405cf6f1278b5a0",
+        "latency.elf": "6fea2cc1778744f65c22bf3b78403e3b6587598b391259293db328dc1ed7ab5b",
+        "latency.txt": "b1073c7aa42b40fe6d5123f554289b87ed7c7b847f3eb26bd3c1ef775fe3dda3",
+        "contract.bin": "c5035eefab9a20a67d1d4f329673de6ee8f4af499e417d2246c6b84a69ac01ad",
+        "contract.elf": "e1b2d68882917fed5a427bad9bd102a923f7922d42c105c6a692b9eeef954249",
+        "contract.txt": "1d662ad743dc0ed7b0fa8c5e46846470e7dac9b2aae16d47b82bc7f9dbc94fcf",
+        "throughput.bin": "a345c39d97f742caa6b341be0dfdd3021d1ca6009597d68174eeca852842d180",
+        "throughput.elf": "ebbcd9bf95e3ce79bf8a3932dbd20d4ec394fe3e8f8c2a0129b8c09ad13f88cb",
+        "throughput.txt": "288a0f5389f6f620d4e1f694b3b6d61753bf6f5b1bb83cf0d6349646beb56c01",
+        "gemv.bin": "4a355412cb8f2d7f4494ac423d8874db6c94a71d7fd66272f3f867a17e29ad51",
+        "gemv.elf": "d190ba07de27782d98d8ced98a02ea10652db57c70d12ebc3bfcfda846d2510b",
+        "gemv.txt": "eac2c487bb34634f5509755d101f4d9da34227b7e065d6b39cde1d19cce02585",
+        "sweep.bin": "543820f08ea4dc0cd2ccbca286c3a2821ac33c043bf397d275f5117259272f13",
+        "sweep.elf": "747b44d2456470a7250319ab3c8375f013e8d3d4a53ba07bcae45b712a29d99f",
+        "sweep.txt": "864924df7d6ce5c6da942f85ada3b6c936a148446e6bf1d701862839d774d38f",
+        "hazards.bin": "f2089b800ef002b4dd789d7c96620e5989bb0d0d1da5ef7c83c6c01b72c546ad",
+        "hazards.elf": "acdd6e66af564e09c9ff39da2f00d9d9a06f824b9802f76362443b2e4797d390",
+        "hazards.txt": "1efef4944db7307104e9f2836e710a582060f2a7940f91ff616b451d79571e09",
+        "extended.bin": "1c520c9d94d38231ed155f0cfa2529992119c30d2779e71a0a875d541e5d91ea",
+        "extended.elf": "a9190baab6c2b53b728bde3d0aedad46d176c487a5f8d1b75ae438bd19076a2a",
+        "extended.txt": "ae89bdd81a8076aead664d8b2cc8d3880de750514dec13ddbf8f6031c56fe584",
+        "redirect.bin": "7dfc6a5f9007c9c4b35622ed1e5e345eca52580e9268395db66c2159019f4412",
+        "redirect.elf": "ac76d2f91a4f20e8e13e9439d5048b0514ed8160108c61f5a22e754e2aef3a1e",
+        "redirect.txt": "970d2f20a0eea2e50dba70e952fab26a8a0719f68a9ae40194e5a75d049e5005"
+      }
+    }
+  },
+  "sources": {
+    "examples/digits/abi.py": "4a56a16ae441e546161cdc2f696f3c167cccca09b34bda76262e7d365be8dace",
+    "examples/digits/model.json": "ddfbc7f66422b380b53eb0e13a4a3a24eaf7411058f4058e56d96538aea8aa4a",
+    "examples/digits/model.py": "3b01d5a7f07926ec4b16725f9df79ac7788eff67503d1bfa99e95f54ce9d09ee",
+    "examples/digits/train.py": "fcb06c19bccb1b886af1daf1776372447121542d91c40e2626d7124759f4308d",
+    "examples/digits/optdigits.tra.gz": "8a8d95daa5a2d60207e90b3c72f6ca8c5c3b9b350c059f5bdaeb63b01e3f1ed1",
+    "examples/digits/optdigits.tes.gz": "34af3b9b1a8afa599fef9fa56f4d7d4933c3e969bdf02f3fa698213eb8c8adec",
+    "examples/digits/Makefile": "9e189a172b36fb71fe17c63d022f82fd95d8ecb9a081f6bfda683db51858b56c",
+    "examples/digits/main.c": "630c94ae446cc5474575fe168e05ce6dd6f4de99f59929dec7b83093440d0f7e",
+    "examples/digits/vector.S": "8a1c3c0fb378ddd81a2e2515fd50168221998fd2d5d5c6a61a4b492341493d3d",
+    "tests/target/common.h": "226a987e9e957241e6914592b6e44f4e072c4873b224bfb88c926ac6d01ecb5e",
+    "tests/test_nemu.py": "8913c27d813dbb4454dd258cef52083c5ae920c9fe49492a0b7c34b5096f42c0"
+  },
+  "fixture": "2e35f83bae92ecb221d85142daba903fca76eb939e7a760af2329be133cd979f",
+  "images": {
+    "digits.bin": "a30d28efefcdbe7531bf52318620d9e9045eab2753392846ec49f9a76fcddde2",
+    "digits.elf": "4a8c8088ec750a5ffcf7a2eef085ef4f59feadd08fcdc4c2cb4f401658ce6e51",
+    "digits.txt": "4a52b4f239e460d6ed28126f4f444445ea49ee7026f3dc77e5e7a07cd3d9b815"
+  },
+  "files": {
+    "digits.log": "92e1a374088dbde73d239edb1fc4f436dde4ba0273940bd401007eea7eac850b",
+    "abi.log": "df4dbeb039ae8e074f5fd572263343bea84bc0087d3fd87ee3276cfd54c555ee",
+    "abi.bin.gz": "68028cbb0ee7835dfdec72bdace163d11c1164196f898d1647c8483921a82dc5"
+  }
+}

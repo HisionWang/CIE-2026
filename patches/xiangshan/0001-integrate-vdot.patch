@@ -1,192 +1,391 @@
-diff --git a/src/main/scala/xiangshan/backend/decode/Instructions.scala b/src/main/scala/xiangshan/backend/decode/Instructions.scala
-index 0b2f535ab..4a5821b31 100644
---- a/src/main/scala/xiangshan/backend/decode/Instructions.scala
-+++ b/src/main/scala/xiangshan/backend/decode/Instructions.scala
-@@ -25,3 +25,8 @@ object Zimop {
-   def MOP_R  = BitPat("b1?00??0111???????100?????1110011")
-   def MOP_RR = BitPat("b1?00??1??????????100?????1110011")
- }
+diff --git a/src/main/scala/xiangshan/backend/Bundles.scala b/src/main/scala/xiangshan/backend/Bundles.scala
+index 1ffe57b2e..0c7d060ad 100644
+--- a/src/main/scala/xiangshan/backend/Bundles.scala
++++ b/src/main/scala/xiangshan/backend/Bundles.scala
+@@ -612,6 +612,7 @@ object Bundles {
+     val src           = Vec(params.numRegSrc, UInt(params.srcDataBitsMax.W))
+     val copySrc       = if(hasCopySrc) Some(Vec(params.numCopySrc, Vec(if(params.numRegSrc < 2) 1 else 2, UInt(params.srcDataBitsMax.W)))) else None
+     val imm           = UInt(64.W)
++    val dotTrap = Option.when(params.fuConfigs.exists(c => fu.wrapper.VDotConfig.enabledOn(c.fuType)))(new VDotTrap)
+     val nextPcOffset  = OptionWrapper(params.hasBrhFu, UInt((log2Up(PredictWidth) + 1).W))
+     val robIdx        = new RobPtr
+     val iqIdx         = UInt(log2Up(MemIQSizeMax).W)// Only used by store yet
+@@ -671,6 +672,7 @@ object Bundles {
+       this.fuType        := source.common.fuType
+       this.fuOpType      := source.common.fuOpType
+       this.imm           := source.common.imm
++      this.dotTrap.foreach(_ := source.common.dotTrap.get)
+       this.robIdx        := source.common.robIdx
+       this.pdest         := source.common.pdest
+       this.isFirstIssue  := source.common.isFirstIssue // Only used by mem debug log
+@@ -715,6 +717,7 @@ object Bundles {
+     val p: Parameters
+   ) extends Bundle with BundleSource with HasXSParameter {
+     val data         = Vec(params.wbPathNum, UInt(params.destDataBitsMax.W))
++    val dotTrap = Option.when(params.fuConfigs.exists(c => fu.wrapper.VDotConfig.enabledOn(c.fuType)))(new VDotTrap)
+     val pdest        = UInt(params.wbPregIdxWidth.W)
+     val robIdx       = new RobPtr
+     val intWen       = if (params.needIntWen)   Some(Bool())                  else None
+@@ -876,7 +879,18 @@ object Bundles {
+     val pdest  = UInt(params.wbPregIdxWidth.W)
+   }
+
++  // A bad vl is detected after issue. Preserve just the variable instruction
++  // bits for xtval, independently of the simulation-only ROB debug storage.
++  class VDotTrap extends Bundle {
++    val valid = Bool()
++    val fields = UInt(17.W)
++    def instruction: UInt =
++      Cat("b110".U(3.W), fields(16, 15), "b01".U(2.W), fields(14, 5),
++          0.U(3.W), fields(4, 0), "b0001011".U(7.W))
++  }
 +
-+object Vdot {
-+  // funct6=110000, vm=1, funct3=000, opcode=custom-0
-+  def VDOT_VV = BitPat("b1100001??????????000?????0001011")
-+}
+   class ExceptionInfo(implicit p: Parameters) extends XSBundle {
++    val dotTrap = new VDotTrap
+     val pc = UInt(VAddrData().dataWidth.W)
+     val instr = UInt(32.W)
+     val commitType = CommitType()
+diff --git a/src/main/scala/xiangshan/backend/datapath/BypassNetwork.scala b/src/main/scala/xiangshan/backend/datapath/BypassNetwork.scala
+index 04109c5b7..c0b0d9944 100644
+--- a/src/main/scala/xiangshan/backend/datapath/BypassNetwork.scala
++++ b/src/main/scala/xiangshan/backend/datapath/BypassNetwork.scala
+@@ -160,11 +160,28 @@ class BypassNetwork()(implicit p: Parameters, params: BackendParams) extends XSM
+       val bypass2ExuIdx = fromDPsHasBypass2Sink.indexOf(exuIdx)
+       println(s"${exuParm.name}: bypass2ExuIdx is ${bypass2ExuIdx}")
+       val readBypass2 = if (bypass2ExuIdx >= 0) dataSource.readBypass2 else false.B
+-      src := Mux1H(
++      val sourceOH = forwardOrBypassValidVec3(exuIdx)(srcIdx)
++      val paths = if (exuParm.isVfExeUnit && bypass2ExuIdx >= 0) {
++        // Decode producer and age once, before selecting the wide data.
++        // Operand 4 is VL. A vector producer without a VL port cannot wake it.
++        val producers = fromDPsHasBypass2Source.zipWithIndex.filter {
++          case (producer, _) => srcIdx != 4 || fromDPs(producer).bits.params.writeVlRf
++        }
++        producers.flatMap { case (producer, idx) =>
++          val selected = sourceOH(producer)
++          Seq((readForward && selected) -> forwardDataVec(producer),
++              (readBypass && selected) -> bypassDataVec(producer),
++              (readBypass2 && selected) -> bypass2DataVec(idx))
++        }
++      } else {
+         Seq(
+-          readForward    -> Mux1H(forwardOrBypassValidVec3(exuIdx)(srcIdx), forwardDataVec),
+-          readBypass     -> Mux1H(forwardOrBypassValidVec3(exuIdx)(srcIdx), bypassDataVec),
+-          readBypass2    -> (if (bypass2ExuIdx >= 0) Mux1H(bypass2ValidVec3(bypass2ExuIdx)(srcIdx), bypass2DataVec) else 0.U),
++          readForward -> Mux1H(sourceOH, forwardDataVec),
++          readBypass  -> Mux1H(sourceOH, bypassDataVec),
++          readBypass2 -> (if (bypass2ExuIdx >= 0) Mux1H(bypass2ValidVec3(bypass2ExuIdx)(srcIdx), bypass2DataVec) else 0.U)
++        )
++      }
++      src := Mux1H(
++        paths ++ Seq(
+           readZero       -> 0.U,
+           readV0         -> (if (srcIdx < 3 && isReadVfRf) exuInput.bits.src(3) else 0.U),
+           readRegOH      -> fromDPs(exuIdx).bits.src(srcIdx),
+diff --git a/src/main/scala/xiangshan/backend/decode/DecodeUnit.scala b/src/main/scala/xiangshan/backend/decode/DecodeUnit.scala
+index 2285d691a..48e503e55 100644
+--- a/src/main/scala/xiangshan/backend/decode/DecodeUnit.scala
++++ b/src/main/scala/xiangshan/backend/decode/DecodeUnit.scala
+@@ -974,6 +974,7 @@ class DecodeUnit(implicit p: Parameters) extends XSModule with DecodeUnitConstan
+     VMAND_MM, VMNAND_MM, VMANDN_MM, VMXOR_MM, VMOR_MM, VMNOR_MM, VMORN_MM, VMXNOR_MM,
+   )
+   private val vmaInsts = Seq(
++    VDOTACC_VV,
+     VMACC_VV, VMACC_VX, VNMSAC_VV, VNMSAC_VX, VMADD_VV, VMADD_VX, VNMSUB_VV, VNMSUB_VX,
+     VWMACCU_VV, VWMACCU_VX, VWMACC_VV, VWMACC_VX, VWMACCSU_VV, VWMACCSU_VX, VWMACCUS_VX,
+   )
+@@ -1094,7 +1095,13 @@ class DecodeUnit(implicit p: Parameters) extends XSModule with DecodeUnitConstan
+   uopInfoGen.io.in.preInfo.nf := inst.NF
+   uopInfoGen.io.in.preInfo.isVlsr := decodedInst.fuOpType === VlduType.vlr || decodedInst.fuOpType === VstuType.vsr
+   uopInfoGen.io.in.preInfo.isVlsm := decodedInst.fuOpType === VlduType.vlm || decodedInst.fuOpType === VstuType.vsm
+-  io.deq.isComplex := uopInfoGen.io.out.isComplex
++  // An m1 dot is a single uop. All of its source,
++  // destination, v0 and configuration fields are already present here. Keep
++  // unusual vector states on the existing complex decoder's exception path.
++  private val simpleDot = inst.isVdot && !io.enq.vtype.illegal &&
++    io.enq.vtype.vsew === Mux(VDOT16_VV === inst.ALL, 1.U, 0.U) &&
++    io.enq.vtype.vlmul === 0.U && !vstartIsNotZero
++  io.deq.isComplex := uopInfoGen.io.out.isComplex && !simpleDot
+   io.deq.uopInfo.numOfUop := uopInfoGen.io.out.uopInfo.numOfUop
+   io.deq.uopInfo.numOfWB := uopInfoGen.io.out.uopInfo.numOfWB
+   io.deq.uopInfo.lmul := uopInfoGen.io.out.uopInfo.lmul
 diff --git a/src/main/scala/xiangshan/backend/decode/VecDecoder.scala b/src/main/scala/xiangshan/backend/decode/VecDecoder.scala
-index 376419107..d4e77d907 100644
+index 376419107..e8f12526b 100644
 --- a/src/main/scala/xiangshan/backend/decode/VecDecoder.scala
 +++ b/src/main/scala/xiangshan/backend/decode/VecDecoder.scala
-@@ -186,6 +186,15 @@ case class VST(src2: BitPat, fuOp: BitPat, strided: Boolean = false, indexed: Bo
- 
+@@ -185,7 +185,18 @@ case class VST(src2: BitPat, fuOp: BitPat, strided: Boolean = false, indexed: Bo
+ }
+
  object VecDecoder extends DecodeConstants {
++  import xiangshan.backend.fu.wrapper.VDotConfig
++
    val opivv: Array[(BitPat, XSDecodeBase)] = Array(
-+    VDOT_VV -> OPIVV(
-+      FuType.vialuF,
-+      VialuFixType.vdot_vv,
-+      T, //写向量寄存器 vd
-+      F, //不写 mask 寄存器
-+      F, //不写 vxsat
-+      UopSplitType.VEC_VVV //两个源操作数为向量（其实都已经默认好了）
-+    ),
++    // Both dots overwrite all 128 bits, even under tu/mu. Never wait for old vd.
++    VDOT_VV -> (if (VDotConfig.fast)
++      OPIVV(FuType.vialuF, VialuFixType.vdot_vv, T, F, F, src3 = SrcType.no)
++    else
++      OPIVV(FuType.vimac, VimacType.vdot_vv, T, F, F, src3 = SrcType.no)),
++    VDOT16_VV -> OPIVV(FuType.vimac, VimacType.vdot16_vv, T, F, F, src3 = SrcType.no),
++    // The separate full-width byte accumulate really does depend on vd.
++    VDOTACC_VV -> OPIVV(FuType.vimac, VimacType.vdotacc_vv, T, F, F),
 +
      VADD_VV         -> OPIVV(FuType.vialuF, VialuFixType.vadd_vv, T, F, F),
      VSUB_VV         -> OPIVV(FuType.vialuF, VialuFixType.vsub_vv, T, F, F),
- 
+
+diff --git a/src/main/scala/xiangshan/backend/decode/VecExceptionGen.scala b/src/main/scala/xiangshan/backend/decode/VecExceptionGen.scala
+index b885c6876..97adf63c6 100644
+--- a/src/main/scala/xiangshan/backend/decode/VecExceptionGen.scala
++++ b/src/main/scala/xiangshan/backend/decode/VecExceptionGen.scala
+@@ -172,7 +172,11 @@ class VecExceptionGen(implicit p: Parameters) extends XSModule{
+
+
+   // 1. inst Illegal
+-  private val instIllegal = maskLogicalInst && inst.VM === 0.U
++  // Reject the wrong register grouping before VEC_VVV can split the dot.
++  // vl comes from the renamed configuration operand and is checked at writeback.
++  private val dotIllegal = inst.isVdot && (io.vtype.vlmul =/= 0.U ||
++    SEW =/= Mux(VDOT16_VV === inst.ALL, VSew.e16, VSew.e8))
++  private val instIllegal = (maskLogicalInst && inst.VM === 0.U) || dotIllegal
+
+   // 2. vill Illegal
+   private val villIllegal = io.vtype.illegal && isVArithMem && !notDependVtypeInst
 diff --git a/src/main/scala/xiangshan/backend/decode/isa/bitfield/RiscvInst.scala b/src/main/scala/xiangshan/backend/decode/isa/bitfield/RiscvInst.scala
-index c553020a4..c1d44a945 100644
+index c553020a4..f9e86f09a 100644
 --- a/src/main/scala/xiangshan/backend/decode/isa/bitfield/RiscvInst.scala
 +++ b/src/main/scala/xiangshan/backend/decode/isa/bitfield/RiscvInst.scala
-@@ -91,7 +91,7 @@ trait BitFieldsVec { this: Riscv32BitInst =>
+@@ -90,8 +90,13 @@ trait BitFieldsVec { this: Riscv32BitInst =>
+       (this.WIDTH === 0.U || this.WIDTH(2) === 1.B)
    }
- 
-   def isVecArith = {
--    this.OPCODE5Bit === xiangshan.backend.decode.isa.bitfield.OPCODE5Bit.OP_V
-+    this.OPCODE5Bit === xiangshan.backend.decode.isa.bitfield.OPCODE5Bit.OP_V || this.isVdot
-   }
- 
-   def isOPIVV = {
-@@ -128,6 +128,13 @@ trait BitFieldsVec { this: Riscv32BitInst =>
-     this.OPCODE === xiangshan.backend.decode.isa.bitfield.OPCODE7Bit.VECTOR_ARITH &&
-       this.FUNCT3 === "b110".U
-   }
+
 +  def isVdot = {
-+    this.OPCODE === xiangshan.backend.decode.isa.bitfield.OPCODE7Bit.CUSTOM_0 &&
-+    this.FUNCT6 === "b110000".U &&
-+    this.VM === 1.U &&
-+    this.FUNCT3 === "b000".U
++    import freechips.rocketchip.rocket.Instructions.{VDOT_VV, VDOT16_VV, VDOTACC_VV}
++    VDOT_VV === ALL || VDOT16_VV === ALL || VDOTACC_VV === ALL
 +  }
 +
- }
- 
- trait BitFieldsRVK { this: Riscv32BitInst =>
-@@ -194,4 +201,5 @@ object OPCODE5Bit {
- 
- object OPCODE7Bit {
-   val VECTOR_ARITH = "b1010111".U
-+  val CUSTOM_0     = "b0001011".U
- }
+   def isVecArith = {
+-    this.OPCODE5Bit === xiangshan.backend.decode.isa.bitfield.OPCODE5Bit.OP_V
++    this.OPCODE5Bit === xiangshan.backend.decode.isa.bitfield.OPCODE5Bit.OP_V || isVdot
+   }
+
+   def isOPIVV = {
+diff --git a/src/main/scala/xiangshan/backend/exu/ExeUnit.scala b/src/main/scala/xiangshan/backend/exu/ExeUnit.scala
+index 95aa48291..0efc7f9ed 100644
+--- a/src/main/scala/xiangshan/backend/exu/ExeUnit.scala
++++ b/src/main/scala/xiangshan/backend/exu/ExeUnit.scala
+@@ -370,6 +370,18 @@ class ExeUnitImp(
+   // select one fu's result
+   io.out.bits.data := VecInit(outDataVec.zip(outDataValidOH).map{ case(data, validOH) => Mux1H(validOH, data)})
+   io.out.bits.robIdx := Mux1H(fuOutValidOH, fuOutBitsVec.map(_.ctrl.robIdx))
++  // Use the same stage and flush-qualified valid as the selected vector FU.
++  io.out.bits.dotTrap.foreach { trap =>
++    val candidates = funcUnits.filter(f => xiangshan.backend.fu.wrapper.VDotConfig.enabledOn(f.cfg.fuType))
++    // A one-input Mux1H in Chisel returns the input even when its select
++    // is false. Explicitly clear the payload on every bubble and non-fault.
++    val payloads = candidates.map { f =>
++      val meta = inPipe._1(f.cfg.latency.latencyVal.get).dotTrap.get
++      val illegal = f.io.out.bits.ctrl.exceptionVec.get(xiangshan.ExceptionNO.illegalInstr)
++      Mux(f.io.out.valid && illegal && meta.valid, meta.asUInt, 0.U)
++    }
++    trap := payloads.reduce(_ | _).asTypeOf(trap)
++  }
+   io.out.bits.pdest := Mux1H(fuOutValidOH, fuOutBitsVec.map(_.ctrl.pdest))
+   io.out.bits.intWen.foreach(x => x := Mux1H(fuOutValidOH, fuIntWenVec))
+   io.out.bits.fpWen.foreach(x => x := Mux1H(fuOutValidOH, fuFpWenVec))
+diff --git a/src/main/scala/xiangshan/backend/fu/wrapper/CSR.scala b/src/main/scala/xiangshan/backend/fu/wrapper/CSR.scala
+index c1866e0c1..27e45a690 100644
+--- a/src/main/scala/xiangshan/backend/fu/wrapper/CSR.scala
++++ b/src/main/scala/xiangshan/backend/fu/wrapper/CSR.scala
+@@ -118,6 +118,13 @@ class CSR(cfg: FuConfig)(implicit p: Parameters) extends FuncUnit(cfg)
+       in.bits.redirectFlush := redirectFlush
+   }
+   csrMod.io.trapInst := trapInstMod.io.currentTrapInst
++  // A late dot fault must take priority over younger pre-decoded exceptions.
++  val dotTrap = csrIn.exception.bits.dotTrap
++  when(csrIn.exception.valid && !csrIn.exception.bits.isInterrupt &&
++       csrIn.exception.bits.exceptionVec(illegalInstr) && dotTrap.valid) {
++    csrMod.io.trapInst.valid := true.B
++    csrMod.io.trapInst.bits := dotTrap.instruction
++  }
+   csrMod.io.fetchMalTval := trapTvalMod.io.tval
+   csrMod.io.oldPrivSate := satpFlushMod.out.oldPrivState
+   csrMod.io.oldSatpMode := satpFlushMod.out.oldSatpMode
 diff --git a/src/main/scala/xiangshan/backend/fu/wrapper/VIAluFix.scala b/src/main/scala/xiangshan/backend/fu/wrapper/VIAluFix.scala
-index 75dd676a3..f43275bcd 100644
+index 75dd676a3..ee53b96b8 100644
 --- a/src/main/scala/xiangshan/backend/fu/wrapper/VIAluFix.scala
 +++ b/src/main/scala/xiangshan/backend/fu/wrapper/VIAluFix.scala
-@@ -71,7 +71,7 @@ class VIAluSrcTypeModule extends Module {
-     (isVextF4 && (vsewF4 === VSew.e64)) ||
-     (isVextF8 && (vsewF8 === VSew.e64))
-   // Todo: use it
--  private val illegal = widenIllegal || narrowIllegal || vextIllegal
+@@ -359,6 +359,20 @@ class VIAluFix(cfg: FuConfig)(implicit p: Parameters) extends VecPipedFuncUnit(c
+   io.out.bits.res.vxsat.get := Mux(outVstartGeVl, false.B, (outVxsatReal & mgu.io.out.active).orR)
+   io.out.bits.ctrl.exceptionVec.get(ExceptionNO.illegalInstr) := mgu.io.out.illegal && !outVstartGeVl
+
++  if (VDotConfig.fast) {
++    require(latency == 1 && dataWidth == 128)
++    val dot = Module(new yunsuan.vector.alu.VDot64b("quiet", latency))
++    dot.io.fire := io.in.fire && fuOpType === VialuFixType.vdot_vv
++    dot.io.vs1 := vs1(63, 0)
++    dot.io.vs2 := vs2(63, 0)
++    // The fixed result layout bypasses the ordinary mask/tail merge entirely.
++    when(outCtrl.fuOpType === VialuFixType.vdot_vv) {
++      io.out.bits.res.data := dot.io.vd.pad(dataWidth)
++      io.out.bits.res.vxsat.get := false.B
++      io.out.bits.ctrl.exceptionVec.get(ExceptionNO.illegalInstr) := outVl =/= 8.U
++    }
++  }
 +
- 
-   private val intType = Cat(0.U(1.W), isSign)
- 
-@@ -106,22 +106,37 @@ class VIAluSrcTypeModule extends Module {
-     (format === VialuFixType.FMT.MMM) -> Cat(Vs2IntType.mask, Vs1IntType.mask, VdType.mask),
-   )).asTypeOf(new Vs2Vs1VdType)
- 
-+  private val isVdot = opcode === VialuOpcode.vdot
-+  private val vdotTypes =
-+  Cat(
-+    0.U(1.W), isSign, VSew.e8,   // vs2
-+    0.U(1.W), isSign, VSew.e8,   // vs1
-+    0.U(1.W), isSign, VSew.e32   // vd
-+  ).asTypeOf(new Vs2Vs1VdType)
+   // util function
+   def splitMask(maskIn: UInt, sew: SewOH): Vec[UInt] = {
+     val maskWidth = maskIn.getWidth
+diff --git a/src/main/scala/xiangshan/backend/fu/wrapper/VIMacU.scala b/src/main/scala/xiangshan/backend/fu/wrapper/VIMacU.scala
+index 27eb8012e..0c864a4cf 100644
+--- a/src/main/scala/xiangshan/backend/fu/wrapper/VIMacU.scala
++++ b/src/main/scala/xiangshan/backend/fu/wrapper/VIMacU.scala
+@@ -14,6 +14,7 @@ import yunsuan.encoding.Opcode.VimacOpcode
+ import yunsuan.encoding.{VdType, Vs1IntType, Vs2IntType}
+ import yunsuan.{OpType, VimacType}
+ import yunsuan.vector.mac.VIMac64b
++import yunsuan.vector.alu.{VDot64b, VDotFold}
+
+ class VIMacSrcTypeModule extends VecSrcTypeModule {
+
+@@ -98,7 +99,9 @@ class VIMacU(cfg: FuConfig)(implicit p: Parameters) extends VecPipedFuncUnit(cfg
+
+   vimacs.zipWithIndex.foreach {
+     case (mod, i) =>
+-      mod.io.fire        := io.in.valid
++      // Only the lower MAC participates in a shared byte dot.
++      val unused = if (VDotConfig.pipe || i == 1) fuOpType === VimacType.vdot_vv else false.B
++      mod.io.fire        := io.in.valid && !unused
+       mod.io.info.vm     := vm
+       mod.io.info.ma     := vma
+       mod.io.info.ta     := vta
+@@ -148,4 +151,40 @@ class VIMacU(cfg: FuConfig)(implicit p: Parameters) extends VecPipedFuncUnit(cfg
+   io.out.bits.res.data := mgu.io.out.vd
+   io.out.bits.res.vxsat.get := (outVxsat & mgu.io.out.active).orR
+   io.out.bits.ctrl.exceptionVec.get(ExceptionNO.illegalInstr) := mgu.io.out.illegal
 +
-   private val vs2Type = Mux1H(Seq(
-+    isVdot -> vdotTypes.vs2,
-     isDstMask -> maskTypes.vs2,
-     isExt -> Cat(intType, vextSews.vs2),
-     (!isExt && !isDstMask) -> Cat(intType, addSubSews.vs2),
-   ))
-   private val vs1Type = Mux1H(Seq(
-+    isVdot -> vdotTypes.vs1,
-     isDstMask -> maskTypes.vs1,
-     isExt -> Cat(intType, vextSews.vs1),
-     (!isExt && !isDstMask) -> Cat(intType, addSubSews.vs1),
-   ))
-   private val vdType = Mux1H(Seq(
-+    isVdot -> vdotTypes.vd,
-     isDstMask -> maskTypes.vd,
-     isExt -> Cat(intType, vextSews.vd),
-     (!isExt && !isDstMask) -> Cat(intType, addSubSews.vd),
-   ))
- 
-+  private val vdotIllegal = isVdot && vsew =/= VSew.e8
-+  private val illegal = widenIllegal || narrowIllegal || vextIllegal || vdotIllegal
++  // Decode before the two MAC registers. Retiming these few mode bits
++  // removes a late opcode comparison from the compressor and bypass path.
++  // Bubbles disable the reducer. Redirects still use the FU's output valid.
++  require(latency == 2 && dataWidth == 128)
++  private val accOp = fuOpType === VimacType.vdotacc_vv
++  private val wideOp = fuOpType === VimacType.vdot16_vv
++  private val shortOp = if (VDotConfig.fast) false.B else fuOpType === VimacType.vdot_vv
++  private def aligned(mode: Bool): Bool = ShiftRegister(io.in.valid && mode, latency)
++  private val isAcc = aligned(accOp)
++  private val isWide = aligned(wideOp)
++  private val isShort = aligned(shortOp)
++  private val both = aligned(wideOp || accOp)
++  private val useLow = if (VDotConfig.fast || VDotConfig.pipe) both else aligned(wideOp || accOp || shortOp)
++  private val fold = Module(new VDotFold)
++  fold.io.products := Cat(vimacs.reverse.map(_.io.products))
++  fold.io.acc := outOldVd(31, 0)
++  fold.io.low := useLow
++  fold.io.high := both
++  fold.io.wide := isWide
++  fold.io.accumulate := isAcc
 +
++  private val byteResult = if (VDotConfig.pipe) {
++    val dot = Module(new VDot64b("gated", latency))
++    dot.io.fire := io.in.fire && fuOpType === VimacType.vdot_vv
++    dot.io.vs1 := vs1(63, 0)
++    dot.io.vs2 := vs2(63, 0)
++    Mux(isShort, dot.io.vd, fold.io.vd(31, 0))
++  } else fold.io.vd(31, 0)
 +
-   io.out.vs2Type := vs2Type
-   io.out.vs1Type := vs1Type
-   io.out.vdType := vdType
-@@ -130,7 +145,7 @@ class VIAluSrcTypeModule extends Module {
-   io.out.isVextF4 := isVextF4
-   io.out.isVextF8 := isVextF8
++  when(both || isShort) {
++    val wordResult = fold.io.vd.asSInt.pad(64).asUInt
++    io.out.bits.res.data := Mux(isWide, wordResult, byteResult.pad(64)).pad(dataWidth)
++    io.out.bits.res.vxsat.get := false.B
++    io.out.bits.ctrl.exceptionVec.get(ExceptionNO.illegalInstr) := outVl =/= Mux(isAcc, 16.U, 8.U)
++  }
  }
--
-+import yunsuan.vector.alu.VDot64b
- class VIAluFix(cfg: FuConfig)(implicit p: Parameters) extends VecPipedFuncUnit(cfg) {
-   XSError(io.in.valid && io.in.bits.ctrl.fuOpType === VialuFixType.dummy, "VialuF OpType not supported")
- 
-@@ -145,6 +160,8 @@ class VIAluFix(cfg: FuConfig)(implicit p: Parameters) extends VecPipedFuncUnit(c
-   private val vs1Split = Module(new VecDataSplitModule(dataWidth, dataWidthOfDataModule))
-   private val oldVdSplit = Module(new VecDataSplitModule(dataWidth, dataWidthOfDataModule))
-   private val vIntFixpAlus = Seq.fill(numVecModule)(Module(new VIntFixpAlu64b))
-+  private val vdotUnit = Module(new VDot64b)
+diff --git a/src/main/scala/xiangshan/backend/issue/IssueQueue.scala b/src/main/scala/xiangshan/backend/issue/IssueQueue.scala
+index 8abe26d21..09c5e817f 100644
+--- a/src/main/scala/xiangshan/backend/issue/IssueQueue.scala
++++ b/src/main/scala/xiangshan/backend/issue/IssueQueue.scala
+@@ -796,6 +796,11 @@ class IssueQueueImp(override val wrapper: IssueQueue)(implicit p: Parameters, va
+     }
+     deq.bits.immType := deqEntryVec(i).bits.payload.selImm
+     deq.bits.common.imm := deqEntryVec(i).bits.imm.getOrElse(0.U)
++    deq.bits.common.dotTrap.foreach { trap =>
++      val inst = deqEntryVec(i).bits.payload.instr.asTypeOf(new xiangshan.backend.decode.isa.bitfield.XSInstBitFields)
++      trap.valid := inst.isVdot
++      trap.fields := Cat(inst.ALL(28, 27), inst.VS2, inst.VS1, inst.VD)
++    }
+     deq.bits.common.nextPcOffset.foreach(_ := 0.U)
+     deq.bits.rcIdx.foreach(_ := deqEntryVec(i).bits.status.srcStatus.map(_.regCacheIdx.get))
+
+diff --git a/src/main/scala/xiangshan/backend/rob/ExceptionGen.scala b/src/main/scala/xiangshan/backend/rob/ExceptionGen.scala
+index b1afbb34e..700c2234e 100644
+--- a/src/main/scala/xiangshan/backend/rob/ExceptionGen.scala
++++ b/src/main/scala/xiangshan/backend/rob/ExceptionGen.scala
+@@ -130,6 +130,7 @@ class ExceptionGen(params: BackendParams)(implicit p: Parameters) extends XSModu
+         current.isEnqExcp := false.B
+       }.elsewhen (current.robIdx === s1_out_bits.robIdx) {
+         current.exceptionVec := Mux(isVecUpdate, s1_out_bits.exceptionVec, current.exceptionVec)
++        current.dotTrap := Mux(isVecUpdate, s1_out_bits.dotTrap, current.dotTrap)
+         current.hasException := Mux(isVecUpdate, s1_out_bits.hasException, current.hasException)
+         current.flushPipe := (s1_out_bits.flushPipe || current.flushPipe) && !s1_out_bits.exceptionVec.asUInt.orR
+         current.satpFlushPipe := s1_out_bits.satpFlushPipe || current.satpFlushPipe
+diff --git a/src/main/scala/xiangshan/backend/rob/Rob.scala b/src/main/scala/xiangshan/backend/rob/Rob.scala
+index bf5351b81..ad912d1c0 100644
+--- a/src/main/scala/xiangshan/backend/rob/Rob.scala
++++ b/src/main/scala/xiangshan/backend/rob/Rob.scala
+@@ -641,6 +641,7 @@ class RobImp(override val wrapper: Rob)(implicit p: Parameters, params: BackendP
+   io.exception.bits.gpaddr := io.readGPAMemData.gpaddr
+   io.exception.bits.isForVSnonLeafPTE := io.readGPAMemData.isForVSnonLeafPTE
+   io.exception.bits.instr := RegEnable(debug_deqUop.instr, exceptionHappen)
++  io.exception.bits.dotTrap := RegEnable(exceptionDataRead.bits.dotTrap, exceptionHappen)
+   io.exception.bits.commitType := RegEnable(deqPtrEntry.commitType, exceptionHappen)
+   io.exception.bits.exceptionVec := RegEnable(exceptionDataRead.bits.exceptionVec, exceptionHappen)
+   // fetch trigger fire or execute ebreak
+@@ -1180,6 +1181,7 @@ class RobImp(override val wrapper: Rob)(implicit p: Parameters, params: BackendP
+     exceptionGen.io.enq(i).bits.flushPipe := io.enq.req(i).bits.flushPipe
+     exceptionGen.io.enq(i).bits.satpFlushPipe := false.B
+     exceptionGen.io.enq(i).bits.isVset := io.enq.req(i).bits.isVset
++    exceptionGen.io.enq(i).bits.dotTrap := 0.U.asTypeOf(exceptionGen.io.enq(i).bits.dotTrap)
+     exceptionGen.io.enq(i).bits.replayInst := false.B
+     XSError(canEnqueue(i) && io.enq.req(i).bits.replayInst, "enq should not set replayInst")
+     exceptionGen.io.enq(i).bits.singleStep := io.enq.req(i).bits.singleStep
+@@ -1217,6 +1219,7 @@ class RobImp(override val wrapper: Rob)(implicit p: Parameters, params: BackendP
+     exc_wb.bits.flushPipe       := wb.bits.flushPipe.getOrElse(false.B)
+     exc_wb.bits.satpFlushPipe   := wb.bits.satpFlushPipe.getOrElse(false.B)
+     exc_wb.bits.isVset          := false.B
++    exc_wb.bits.dotTrap := wb.bits.dotTrap.getOrElse(0.U.asTypeOf(exc_wb.bits.dotTrap))
+     exc_wb.bits.replayInst      := wb.bits.replay.getOrElse(false.B)
+     exc_wb.bits.singleStep      := false.B
+     exc_wb.bits.crossPageIPFFix := false.B
+diff --git a/src/main/scala/xiangshan/backend/rob/RobBundles.scala b/src/main/scala/xiangshan/backend/rob/RobBundles.scala
+index 86c8e5443..0e67ab7e0 100644
+--- a/src/main/scala/xiangshan/backend/rob/RobBundles.scala
++++ b/src/main/scala/xiangshan/backend/rob/RobBundles.scala
+@@ -277,6 +277,7 @@ class RobDebugRollingIO extends Bundle {
+ }
+
+ class RobExceptionInfo(implicit p: Parameters) extends XSBundle {
++  val dotTrap = new xiangshan.backend.Bundles.VDotTrap
+   // val valid = Bool()
+   val robIdx = new RobPtr
+   val ftqPtr = new FtqPtr
+diff --git a/src/main/scala/xiangshan/backend/fu/wrapper/VDotConfig.scala b/src/main/scala/xiangshan/backend/fu/wrapper/VDotConfig.scala
+new file mode 100644
+index 000000000..e5c6e6634
+--- /dev/null
++++ b/src/main/scala/xiangshan/backend/fu/wrapper/VDotConfig.scala
+@@ -0,0 +1,17 @@
++package xiangshan.backend.fu.wrapper
 +
-   private val mgu = Module(new Mgu(dataWidth))
-   private val mgtu = Module(new Mgtu(dataWidth))
- 
-@@ -262,6 +279,11 @@ class VIAluFix(cfg: FuConfig)(implicit p: Parameters) extends VecPipedFuncUnit(c
-       mod.io.oldVd := oldVdUsed(i)
-   }
- 
-+  vdotUnit.io.fire := io.in.valid
-+  vdotUnit.io.vs1 := vs1Split.io.outVec64b(0)
-+  vdotUnit.io.vs2 := vs2Split.io.outVec64b(0)
-+
-+
-   /**
-    * [[mgu]]'s in connection
-    */
-@@ -272,7 +294,21 @@ class VIAluFix(cfg: FuConfig)(implicit p: Parameters) extends VecPipedFuncUnit(c
-   //private val outEewVs1 = DelayN(eewVs1, latency)
-   private val outEewVs1 = SNReg(eewVs1, latency)
- 
--  private val outVdTmp = Cat(vIntFixpAlus.reverse.map(_.io.vd))
-+  //private val outVdTmp = Cat(vIntFixpAlus.reverse.map(_.io.vd))
-+
-+  private val normalVd =
-+    Cat(vIntFixpAlus.reverse.map(_.io.vd))
-+
-+  private val dotResult32 = vdotUnit.io.vd
-+  private val dotVd = Cat( 0.U((dataWidth - 32).W), dotResult32)
-+
-+  private val outIsVdot =
-+    VialuFixType.getOpcode(outCtrl.fuOpType) === VialuOpcode.vdot
-+
-+  private val outVdTmp =
-+    Mux(outIsVdot, dotVd, normalVd)
-+
-+
-   private val outVd = Mux1H(Seq(
-     (outIsVwsllEewVdIs64 || !outIsVwsll) -> outVdTmp,
-     outIsVwsllEewVdIs32 -> Cat(outVdTmp(127,  96), outVdTmp(63, 32), outVdTmp( 95, 64), outVdTmp(31,  0)),
-@@ -317,9 +353,18 @@ class VIAluFix(cfg: FuConfig)(implicit p: Parameters) extends VecPipedFuncUnit(c
-   private val narrowNeedCat = outVecCtrl.vuopIdx(0).asBool && narrow
-   private val outNarrowVd = Mux(narrowNeedCat, Cat(outNarrow, outOldVd(dataWidth / 2 - 1, 0)), Cat(outOldVd(dataWidth - 1, dataWidth / 2), outNarrow))
-   private val outVxsatReal = Mux(narrowNeedCat, Cat(outVxsat(numBytes / 2 - 1, 0), 0.U((numBytes / 2).W)), outVxsat)
--
--  private val outEew = Mux(outWiden, outVecCtrl.vsew + 1.U, outVecCtrl.vsew)
--
-+  
-+  //private val outIsVdot =
-+  //  VialuFixType.getOpcode(outCtrl.fuOpType) === VialuOpcode.vdot
-+
-+  //private val outEew = Mux(outWiden, outVecCtrl.vsew + 1.U, outVecCtrl.vsew)
-+  private val outEew = MuxCase(
-+    outVecCtrl.vsew,
-+    Seq(
-+      outIsVdot -> (outVecCtrl.vsew + 2.U),
-+      outWiden  -> (outVecCtrl.vsew + 1.U)
-+    )
-+  )
-   /*
-    * vl of vmv.x.s is 1
-    */
++/** Elaboration-time choice. No runtime mux between alternative multipliers. */
++object VDotConfig {
++  val arch: String = sys.env.getOrElse("VDOT_ARCH", "fast")
++  require(Set("shared", "fast", "pipe").contains(arch), s"unknown VDOT_ARCH=$arch")
++  private val wake: String = sys.env.getOrElse("VDOT_WAKEUP", "1")
++  require(wake == "0" || wake == "1", s"unknown VDOT_WAKEUP=$wake")
++  val wakeup: Boolean = wake == "1"
++  val fast: Boolean = arch == "fast"
++  val pipe: Boolean = arch == "pipe"
++  def enabledOn(fu: xiangshan.backend.fu.FuType.OHType): Boolean = {
++    import xiangshan.backend.fu.FuType
++    fu == FuType.vimac || (fast && fu == FuType.vialuF)
++  }
++  println(s"VDOT_ARCH=$arch VDOT_WAKEUP=$wake")
++}

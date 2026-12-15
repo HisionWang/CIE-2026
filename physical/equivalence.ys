@@ -1,0 +1,18 @@
+# The two inputs are copies of the measured Nangate netlists. Registers
+# have been cut at Q/QN. Clock, asynchronous reset, D and all outputs
+# participate in the comparison. No assumed-valid or don't-care patterns.
+read_liberty -ignore_miss_dir -ignore_miss_func cells.lib
+read_verilog gold.v gate.v
+hierarchy -check
+proc
+flatten gold gate
+check -assert gold gate
+stat gold gate
+miter -equiv -flatten gold gate compare
+hierarchy -check -top compare
+opt_clean -purge
+opt -full
+select -assert-none t:$*ff* t:$*latch*
+check -assert
+stat
+sat -verify -prove trigger 0 compare

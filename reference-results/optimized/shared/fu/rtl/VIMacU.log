@@ -1,0 +1,7 @@
+OP 0x067 checked=7959
+OP 0x0e7 checked=7962
+OP 0x167 checked=7824
+OP 0x060 checked=8870
+OP 0x061 checked=8938
+OP 0x072 checked=8903
+FU PASS depth=2 cycles=65536 issued=57346 checked=50456 bubbles=8190 killed=3716 faults=3174

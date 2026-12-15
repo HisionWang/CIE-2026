@@ -1,0 +1,117 @@
+Failed to load tclreadline.tcl
+OpenSTA 2.6.0 aa598a2f14 Copyright (c) 2024, Parallax Software, Inc.
+License GPLv3: GNU GPL version 3 <http://gnu.org/licenses/gpl.html>
+
+This is free software, and you are free to change and redistribute it
+under certain conditions; type `show_copying' for details. 
+This program comes with ABSOLUTELY NO WARRANTY; for details type `show_warranty'.
+Warning: /nfs/home/wanghao/myWork/CIE-2026/.build/tools/orfs/flow/platforms/asap7/lib/NLDM/asap7sc7p5t_SIMPLE_RVT_FF_nldm_250407.lib.gz line 9184, timing group from output port.
+Warning: /nfs/home/wanghao/myWork/CIE-2026/.build/tools/orfs/flow/platforms/asap7/lib/NLDM/asap7sc7p5t_SIMPLE_RVT_FF_nldm_250407.lib.gz line 9217, timing group from output port.
+Warning: /nfs/home/wanghao/myWork/CIE-2026/.build/tools/orfs/flow/platforms/asap7/lib/NLDM/asap7sc7p5t_SIMPLE_RVT_FF_nldm_250407.lib.gz line 9250, timing group from output port.
+Warning: /nfs/home/wanghao/myWork/CIE-2026/.build/tools/orfs/flow/platforms/asap7/lib/NLDM/asap7sc7p5t_SIMPLE_RVT_FF_nldm_250407.lib.gz line 9283, timing group from output port.
+Warning: /nfs/home/wanghao/myWork/CIE-2026/.build/tools/orfs/flow/platforms/asap7/lib/NLDM/asap7sc7p5t_SIMPLE_RVT_FF_nldm_250407.lib.gz line 9316, timing group from output port.
+Warning: /nfs/home/wanghao/myWork/CIE-2026/.build/tools/orfs/flow/platforms/asap7/lib/NLDM/asap7sc7p5t_SIMPLE_RVT_FF_nldm_250407.lib.gz line 9349, timing group from output port.
+Warning: /nfs/home/wanghao/myWork/CIE-2026/.build/tools/orfs/flow/platforms/asap7/lib/NLDM/asap7sc7p5t_SIMPLE_RVT_FF_nldm_250407.lib.gz line 9382, timing group from output port.
+Warning: /nfs/home/wanghao/myWork/CIE-2026/.build/tools/orfs/flow/platforms/asap7/lib/NLDM/asap7sc7p5t_SIMPLE_RVT_FF_nldm_250407.lib.gz line 10518, timing group from output port.
+Warning: /nfs/home/wanghao/myWork/CIE-2026/.build/tools/orfs/flow/platforms/asap7/lib/NLDM/asap7sc7p5t_SIMPLE_RVT_FF_nldm_250407.lib.gz line 10551, timing group from output port.
+Warning: /nfs/home/wanghao/myWork/CIE-2026/.build/tools/orfs/flow/platforms/asap7/lib/NLDM/asap7sc7p5t_SIMPLE_RVT_FF_nldm_250407.lib.gz line 10584, timing group from output port.
+VDOT_CHECK_BEGIN
+VDOT_CHECK_END
+Startpoint: io_fire (input port clocked by core)
+Endpoint: _4494_ (rising edge-triggered flip-flop clocked by core)
+Path Group: core
+Path Type: max
+
+Fanout         Cap        Slew       Delay        Time   Description
+---------------------------------------------------------------------------------------------
+                      0.000000    0.000000    0.000000   clock core (rise edge)
+                                  0.000000    0.000000   clock network delay (ideal)
+                                 50.000000   50.000000 ^ input external delay
+     7    4.784850   20.000000    0.000000   50.000000 ^ io_fire (in)
+                                                         io_fire (net)
+    10    5.321269   11.439464   18.464399   68.464401 ^ _2542_/Y (BUFx4f_ASAP7_75t_R)
+                                                         _1869_ (net)
+    10    5.150707   18.249166   20.307449   88.771851 ^ _2558_/Y (BUFx2_ASAP7_75t_R)
+                                                         _1885_ (net)
+     8    3.920936   56.811554   31.673248  120.445099 v _2561_/Y (OAI21xp33_ASAP7_75t_R)
+                                                         _1888_ (net)
+     1    1.086890   43.200768   28.905045  149.350143 ^ _3230_/Y (OAI33xp33_ASAP7_75t_R)
+                                                         _0458_ (net)
+     3    1.848516   29.244350   22.518917  171.869064 v _3231_/Y (XOR2xp5_ASAP7_75t_R)
+                                                         _0459_ (net)
+     1    0.588879   21.222141   16.352461  188.221527 ^ _3232_/Y (NAND2xp33_ASAP7_75t_R)
+                                                         _0460_ (net)
+     2    2.154270   26.699095   18.170187  206.391708 v _3237_/Y (AOI21xp5_ASAP7_75t_R)
+                                                         _0465_ (net)
+     2    1.734775   23.955423   25.459593  231.851303 v _3515_/Y (XNOR2xp5_ASAP7_75t_R)
+                                                         _0739_ (net)
+     1    1.065590   18.100937   22.013599  253.864899 v _3675_/Y (XNOR2xp5_ASAP7_75t_R)
+                                                         _0895_ (net)
+     2    2.308820   29.060392   24.700548  278.565460 v _3676_/Y (XNOR2xp5_ASAP7_75t_R)
+                                                         _0896_ (net)
+     2    1.746149   30.723536   24.376196  302.941650 ^ _3679_/Y (MAJIxp5_ASAP7_75t_R)
+                                                         _0899_ (net)
+     1    0.953143   21.382261   22.386148  325.327789 ^ _3700_/Y (XOR2xp5_ASAP7_75t_R)
+                                                         _0917_ (net)
+     2    1.663029   29.571547   19.984541  345.312347 ^ _3701_/Y (XNOR2xp5_ASAP7_75t_R)
+                                                         _0918_ (net)
+     3    1.586156   26.644228   24.572927  369.885254 ^ _3702_/Y (XOR2xp5_ASAP7_75t_R)
+                                                         _0919_ (net)
+     1    0.439486    5.699319   18.559015  388.444275 ^ _3848_/Y (OR2x2_ASAP7_75t_R)
+                                                         _1063_ (net)
+     1    0.621350    9.238404   14.807183  403.251465 ^ _3850_/Y (AO22x1_ASAP7_75t_R)
+                                                         _0131_ (net)
+                      9.238404    0.000000  403.251465 ^ _4494_/D (DFFHQNx1_ASAP7_75t_R)
+                                            403.251465   data arrival time
+
+                      0.000000  625.000000  625.000000   clock core (rise edge)
+                                  0.000000  625.000000   clock network delay (ideal)
+                                -25.000000  600.000000   clock uncertainty
+                                  0.000000  600.000000   clock reconvergence pessimism
+                                            600.000000 ^ _4494_/CLK (DFFHQNx1_ASAP7_75t_R)
+                                -15.349923  584.650024   library setup time
+                                            584.650024   data required time
+---------------------------------------------------------------------------------------------
+                                            584.650024   data required time
+                                           -403.251465   data arrival time
+---------------------------------------------------------------------------------------------
+                                            181.398590   slack (MET)
+
+
+Startpoint: _4466_ (rising edge-triggered flip-flop clocked by core)
+Endpoint: _4466_ (rising edge-triggered flip-flop clocked by core)
+Path Group: core
+Path Type: min
+
+Fanout         Cap        Slew       Delay        Time   Description
+---------------------------------------------------------------------------------------------
+                      0.000000    0.000000    0.000000   clock core (rise edge)
+                                  0.000000    0.000000   clock network delay (ideal)
+                      0.000000    0.000000    0.000000 ^ _4466_/CLK (DFFHQNx1_ASAP7_75t_R)
+     2    0.534576   11.373941   31.313833   31.313833 ^ _4466_/QN (DFFHQNx1_ASAP7_75t_R)
+                                                         _0068_ (net)
+     1    0.548002    9.963353    8.475183   39.789017 v _2518_/Y (OAI22xp33_ASAP7_75t_R)
+                                                         _0103_ (net)
+                      9.963353    0.000000   39.789017 v _4466_/D (DFFHQNx1_ASAP7_75t_R)
+                                             39.789017   data arrival time
+
+                      0.000000    0.000000    0.000000   clock core (rise edge)
+                                  0.000000    0.000000   clock network delay (ideal)
+                                  7.500000    7.500000   clock uncertainty
+                                  0.000000    7.500000   clock reconvergence pessimism
+                                              7.500000 ^ _4466_/CLK (DFFHQNx1_ASAP7_75t_R)
+                                  8.288843   15.788842   library hold time
+                                             15.788842   data required time
+---------------------------------------------------------------------------------------------
+                                             15.788842   data required time
+                                            -39.789017   data arrival time
+---------------------------------------------------------------------------------------------
+                                             24.000174   slack (MET)
+
+
+VDOT_TIMING_BEGIN
+worst slack 181.398590
+worst slack 24.000174
+tns 0.000000
+VDOT_TIMING_END
+VDOT_REPORT_END

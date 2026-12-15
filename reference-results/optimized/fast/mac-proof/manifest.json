@@ -1,0 +1,16 @@
+{
+  "script": "69c1740afc8335657806b10a7cb3a3891af7fb1516eab680799e2f621290368c",
+  "original": "2469f361e1168eae8750602f99e57a60a98cd5c00012750737a5089e6ee0cf7c",
+  "current": "cbec2fb83da03ecae3e80292317c1c7e2104842b170374e0edafe8d24cf5fba1",
+  "widths": [
+    8,
+    64,
+    128
+  ],
+  "logs": {
+    "extract.log": "3369c4c4346478e2f9d99f43292f1e055450895d81192c3819eedbb6c000e1ec",
+    "verify.log": "d1cfc6e8c74e302ab4627be6182cbe34f8c1791489dd3d13fd5fd866c365e10e"
+  },
+  "miter": "12455c4d630c4fc98959850b6f9a228d99285062e1a9f17b62ccdb498901fd8b",
+  "unrolled": "a57df2ce407ca5a35e6c95f076caef6f576eefd801688bf019e69f848b221cdd"
+}

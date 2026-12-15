@@ -1,0 +1,25 @@
+Found 23 unannotated drivers.
+ VDD
+ VSS
+ reset
+ _5853_/QN
+ _5854_/QN
+ _5855_/QN
+ _5856_/QN
+ _5857_/QN
+ _5858_/QN
+ _5859_/QN
+ _5860_/QN
+ _5861_/QN
+ _5862_/QN
+ _5863_/QN
+ _5864_/QN
+ _5865_/QN
+ _5866_/QN
+ _5867_/QN
+ _5868_/QN
+ _5869_/QN
+ _5870_/QN
+ _5871_/QN
+ clkload0/Z
+Found 0 partially unannotated drivers.

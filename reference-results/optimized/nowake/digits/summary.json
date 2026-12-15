@@ -1,0 +1,53 @@
+{
+  "rtl_samples": 20,
+  "windows": 100,
+  "test_images": 1797,
+  "correct": 1735,
+  "best_rvv": "column",
+  "costs": {
+    "scalar": {
+      "median": 9225.5,
+      "minimum": 9044,
+      "maximum": 9363,
+      "median_instret": 17132.0
+    },
+    "row": {
+      "median": 1398.0,
+      "minimum": 1372,
+      "maximum": 1460,
+      "median_instret": 642.0
+    },
+    "column": {
+      "median": 1108.5,
+      "minimum": 1071,
+      "maximum": 1148,
+      "median_instret": 737.0
+    },
+    "dot": {
+      "median": 1496.5,
+      "minimum": 1446,
+      "maximum": 1532,
+      "median_instret": 1504.0
+    },
+    "acc": {
+      "median": 803.5,
+      "minimum": 765,
+      "maximum": 863,
+      "median_instret": 529.0
+    }
+  },
+  "ratios": {
+    "dot": {
+      "paired_median": 0.7394661207296103,
+      "minimum": 0.7134464751958225,
+      "maximum": 0.7698036560595802,
+      "wins": 0
+    },
+    "acc": {
+      "paired_median": 1.3847060011443573,
+      "minimum": 1.2665121668597914,
+      "maximum": 1.461439588688946,
+      "wins": 20
+    }
+  }
+}

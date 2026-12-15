@@ -27,12 +27,9 @@ class State(ct.Structure):
     )
 
 
-def instruction(vd, vs2, vs1):
-    return 0xC200000B | (vs2 << 20) | (vs1 << 15) | (vd << 7)
-
-
-def signed(x):
-    return x - 256 if x >= 128 else x
+def instruction(vd, vs2, vs1, *, wide=False, acc=False):
+    code = 0xD200000B if acc else 0xCA00000B if wide else 0xC200000B
+    return code | (vs2 << 20) | (vs1 << 15) | (vd << 7)
 
 
 def main():
@@ -41,6 +38,8 @@ def main():
     parser = argparse.ArgumentParser()
     parser.add_argument("reference")
     parser.add_argument("--cases", type=int, default=2048)
+    parser.add_argument("--extended", action="store_true",
+                        help="Check INT16, full-width accumulation and additional illegal cases")
     args = parser.parse_args()
     lib = ct.CDLL(args.reference, mode=os.RTLD_LOCAL | os.RTLD_DEEPBIND)
     abi_size = ct.c_uint.in_dll(lib, "DIFFTEST_REG_SIZE").value
@@ -94,8 +93,15 @@ def main():
         lib.difftest_regcpy(ct.byref(out), False)
         return out
 
-    for case in range(args.cases):
+    assert args.cases > 0
+    for case in range(args.cases * (3 if args.extended else 1)):
         state = fresh()
+        wide = args.cases <= case < 2 * args.cases
+        acc = case >= 2 * args.cases
+        state.vl = 16 if acc else 8
+        state.vtype = (8 if wide else 0) | (((case // 4) % 4) << 6)
+        state.vxrm, state.vxsat = (case >> 1) & 3, case & 1
+        state.vcsr = (state.vxrm << 1) | state.vxsat
         vd, vs1, vs2 = (rng.randrange(32) for _ in range(3))
         if case % 4 == 0:
             vd = vs1
@@ -103,18 +109,25 @@ def main():
             vd = vs2
         elif case % 4 == 2:
             vd = vs1 = vs2
-        result = sum(signed(state.vr[vs1][i]) * signed(state.vr[vs2][i])
-                     for i in range(8))
+        lane = 2 if wide else 1
+
+        def element(reg, index):
+            offset = index * lane
+            return int.from_bytes(state.vr[reg][offset:offset + lane], "little", signed=True)
+
+        result = sum(element(vs1, i) * element(vs2, i) for i in range(state.vl))
+        if acc:
+            result = (result + int.from_bytes(state.vr[vd][:4], "little")) & 0xFFFFFFFF
         expected = State.from_buffer_copy(state)
-        value = (result & 0xFFFFFFFF).to_bytes(4, "little") + bytes(12)
+        value = result.to_bytes(4 * lane, "little", signed=not acc) + bytes(16 - 4 * lane)
         expected.vr[vd][:] = value
-        actual = step(state, instruction(vd, vs2, vs1))
+        actual = step(state, instruction(vd, vs2, vs1, wide=wide, acc=acc))
         assert actual.pc == state.pc + 4, (case, "pc", hex(actual.pc))
         assert bytes(actual.vr) == bytes(expected.vr), (case, vd, vs1, vs2)
         assert bytes(actual.gpr) == bytes(state.gpr)
         assert bytes(actual.fpr) == bytes(state.fpr)
         assert (actual.mstatus >> 9) & 3 == 3
-        assert (actual.vtype, actual.vl, actual.vstart) == (0, 8, 0)
+        assert (actual.vtype, actual.vl, actual.vstart) == (state.vtype, state.vl, 0)
         assert (actual.vxrm, actual.vxsat, actual.vcsr) == (
             state.vxrm, state.vxsat, state.vcsr)
 
@@ -129,6 +142,20 @@ def main():
         ("vl7", {"vl": 7}, instruction(4, 2, 1)),
         ("vstart", {"vstart": 1}, instruction(4, 2, 1)),
     ]
+    if args.extended:
+        invalid += [
+            ("vl0", {"vl": 0}, instruction(4, 2, 1)),
+            ("vl16", {"vl": 16}, instruction(4, 2, 1)),
+            ("mf2", {"vtype": 7}, instruction(4, 2, 1)),
+            ("wide-e8", {}, instruction(4, 2, 1, wide=True)),
+            ("wide-vl7", {"vtype": 8, "vl": 7}, instruction(4, 2, 1, wide=True)),
+            ("wide-m2", {"vtype": 9}, instruction(4, 2, 6, wide=True)),
+            ("acc-vl8", {}, instruction(4, 2, 1, acc=True)),
+            ("acc-e16", {"vtype": 8}, instruction(4, 2, 1, acc=True)),
+            ("acc-masked", {"vl": 16}, instruction(4, 2, 1, acc=True) & ~(1 << 25)),
+            ("vstart-ge-vl", {"vstart": 8}, instruction(4, 2, 1)),
+            ("vl15", {"vl": 15}, instruction(4, 31, 30, acc=True)),
+        ]
     for name, changes, word in invalid:
         state = fresh()
         for key, value in changes.items():
@@ -138,6 +165,8 @@ def main():
             name, hex(actual.pc), actual.mcause, hex(actual.mepc),
             actual.scause, hex(actual.sepc))
         assert bytes(actual.vr) == bytes(state.vr), name
+        if args.extended:
+            assert actual.mtval == word, (name, hex(actual.mtval), hex(word))
 
     lib.store_commit_queue_push.argtypes = [U64, U64, ct.c_int, ct.c_int]
     lib.difftest_store_commit.argtypes = [
@@ -166,6 +195,9 @@ def main():
                     assert mismatch == (corrupt is not None), (
                         width, offset, canonical, corrupt, mismatch)
                     store_cases += 1
+    if args.extended:
+        print(f"NEMU_WIDE PASS random={args.cases}")
+        print(f"NEMU_ACC PASS random={args.cases}")
     print(f"NEMU_UNIT PASS random={args.cases} illegal={len(invalid)} "
           f"store_abi={store_cases} abi_bytes={abi_size} seed=0x56444f54")
 

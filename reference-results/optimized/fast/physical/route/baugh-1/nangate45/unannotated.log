@@ -1,0 +1,25 @@
+Found 23 unannotated drivers.
+ VDD
+ VSS
+ reset
+ _6039_/QN
+ _6040_/QN
+ _6041_/QN
+ _6042_/QN
+ _6043_/QN
+ _6044_/QN
+ _6045_/QN
+ _6046_/QN
+ _6047_/QN
+ _6048_/QN
+ _6049_/QN
+ _6050_/QN
+ _6051_/QN
+ _6052_/QN
+ _6053_/QN
+ _6054_/QN
+ _6055_/QN
+ _6056_/QN
+ _6057_/QN
+ clkload0/Z
+Found 0 partially unannotated drivers.

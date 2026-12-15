@@ -1,0 +1,15 @@
+{read}
+hierarchy -check -top {top}
+synth -top {top} -flatten -noabc
+dfflibmap -liberty cells.lib
+abc -liberty cells.lib -script mapper.abc -D {delay} -constr abc.constr
+# Split internal buses before pruning to avoid buffers on unused alias bits.
+splitnets
+clean -purge
+insbuf -buf {buffer}
+clean
+read_liberty -lib -ignore_miss_dir -ignore_miss_func cells.lib
+check -assert
+stat -liberty cells.lib
+tee -o cells.json stat -json -liberty cells.lib
+write_verilog -noattr -noexpr -nohex -nodec mapped.v

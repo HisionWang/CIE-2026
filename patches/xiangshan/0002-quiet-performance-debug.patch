@@ -1,8 +1,21 @@
 diff --git a/src/main/scala/xiangshan/Parameters.scala b/src/main/scala/xiangshan/Parameters.scala
-index e93a0d8a0..fd938401a 100644
+index e93a0d8a0..121f8d751 100644
 --- a/src/main/scala/xiangshan/Parameters.scala
 +++ b/src/main/scala/xiangshan/Parameters.scala
-@@ -557,7 +557,7 @@ case class DebugOptions
+@@ -507,6 +507,12 @@ case class XSCoreParameters
+         Seq("ALU0", "ALU1", "ALU2", "ALU3", "LDU0", "LDU1", "LDU2") ->
+         Seq("ALU0", "BJU0", "ALU1", "BJU1", "ALU2", "BJU2", "ALU3", "BJU3", "LDU0", "LDU1", "LDU2", "STA0", "STA1", "STD0", "STD1")
+       ),
++      // Vector IQs share source status across both of their issue ports.
++      // The fixed-latency producers cover both ALUs and the MAC. Keep the
++      // independent divider queue and the memory scheduler on WB wakeup.
++      if (xiangshan.backend.fu.wrapper.VDotConfig.wakeup) WakeUpConfig(
++        Seq("VFEX0", "VFEX2") -> Seq("VFEX0", "VFEX1", "VFEX2", "VFEX3")
++      ) else Seq.empty,
+       // TODO: add load -> fp slow wakeup
+       WakeUpConfig(
+         Seq("FEX0", "FEX2", "FEX4") ->
+@@ -557,7 +563,7 @@ case class DebugOptions
    AlwaysBasicDiff: Boolean = true,
    FullBasicDiff: Boolean = false,
    EnableDebug: Boolean = false,

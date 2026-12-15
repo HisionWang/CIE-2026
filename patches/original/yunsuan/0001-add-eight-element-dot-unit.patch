@@ -1,0 +1,76 @@
+diff --git a/src/main/scala/yunsuan/encoding/Opcode/VialuOpcode.scala b/src/main/scala/yunsuan/encoding/Opcode/VialuOpcode.scala
+index 987cba8..668cca7 100644
+--- a/src/main/scala/yunsuan/encoding/Opcode/VialuOpcode.scala
++++ b/src/main/scala/yunsuan/encoding/Opcode/VialuOpcode.scala
+@@ -5,6 +5,8 @@ import chisel3._
+ object VialuOpcode {
+   def width = 6
+ 
++  def vdot = 56.U(width.W)
++  
+   def vadd   = 0.U (width.W)
+   def vsub   = 1.U (width.W)
+   def vext   = 2.U (width.W)
+diff --git a/src/main/scala/yunsuan/package.scala b/src/main/scala/yunsuan/package.scala
+index ef6d1e1..1121069 100644
+--- a/src/main/scala/yunsuan/package.scala
++++ b/src/main/scala/yunsuan/package.scala
+@@ -110,6 +110,8 @@ package object yunsuan {
+ 
+     // format:2bits   sign:1bit    opcode:6bits
+     def dummy       = "b00_0_000000".U(OpTypeWidth.W) // exu not implemented
++
++    def vdot_vv     = LiteralCat(FMT.VVV,   SINT, VialuOpcode.vdot)
+     def vadd_vv     = LiteralCat(FMT.VVV  , SINT, VialuOpcode.vadd)   // "b00_0_000000".U(OpTypeWidth.W) // vadd
+     def vsub_vv     = LiteralCat(FMT.VVV  , SINT, VialuOpcode.vsub)   // "b00_0_000001".U(OpTypeWidth.W) // vsub
+     def vrsub_vv    = LiteralCat(FMT.VVV  , SINT, VialuOpcode.vsub)   // "b00_0_000001".U(OpTypeWidth.W) // vsub
+diff --git a/src/main/scala/yunsuan/vector/VectorALU/VAluDecode.scala b/src/main/scala/yunsuan/vector/VectorALU/VAluDecode.scala
+index 965ee99..4df222f 100644
+--- a/src/main/scala/yunsuan/vector/VectorALU/VAluDecode.scala
++++ b/src/main/scala/yunsuan/vector/VectorALU/VAluDecode.scala
+@@ -6,6 +6,7 @@ import chisel3.util._
+ import chisel3.util.experimental.decode._
+ 
+ object VAluOpcode {
++  val vdot   = 56.U(6.W)
+   val vadd   = 0.U(6.W)
+   val vsub   = 1.U(6.W)
+   val vext   = 2.U(6.W)
+@@ -74,6 +75,7 @@ object VIntFixpTable {
+   val default =       BitPat("b?  1  0")
+   val table   = Seq(
+     BitPat(vadd)   -> BitPat("b0  0  0"),
++    BitPat(vdot)   -> BitPat("b0  0  0"),
+     BitPat(vsub)   -> BitPat("b1  0  0"),
+     BitPat(vadc)   -> BitPat("b0  0  0"),
+     BitPat(vmadc)  -> BitPat("b0  0  1"),
+diff --git a/src/main/scala/yunsuan/vector/VectorALU/VDot64b.scala b/src/main/scala/yunsuan/vector/VectorALU/VDot64b.scala
+new file mode 100644
+index 0000000..15d7f21
+--- /dev/null
++++ b/src/main/scala/yunsuan/vector/VectorALU/VDot64b.scala
+@@ -0,0 +1,23 @@
++package yunsuan.vector.alu
++
++  import chisel3._
++  import chisel3.util._
++  import yunsuan.vector.UIntSplit
++
++  class VDot64b extends Module {
++    val io = IO(new Bundle {
++      val fire = Input(Bool())
++      val vs1 = Input(UInt(64.W))
++      val vs2 = Input(UInt(64.W))
++      val vd  = Output(UInt(32.W))
++    })
++
++    val products = Seq.tabulate(8) { i =>
++      val a = io.vs1(8 * i + 7, 8 * i).asSInt
++      val b = io.vs2(8 * i + 7, 8 * i).asSInt
++      (a * b).pad(32)
++    }
++
++    val sum = products.reduce(_ +& _)
++    io.vd := RegEnable( sum.asUInt , io.fire)
++  }
+\ No newline at end of file

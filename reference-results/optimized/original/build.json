@@ -1,0 +1,13 @@
+{
+  "source": {
+    "revision": "73a06ac2efbdbb873dfa9d5b33f08ad5b7941dd7",
+    "dependencies": "c68fcb2cf5d029b7ca6f47e28cae3e7c4d517bce01b1804e6e280d8ee1365e1e",
+    "rtl_lock": "b1f526c10878ec4fea82131926af754c088252fe497ac3659de13aec998ead21",
+    "archive": "5b3bce5ea1058eee01b568c638f30dd45ec20a50dd9621482dbf087d703af7b6",
+    "nemu_config": "db745dff04ef02a4c5bb2258a491c6eef8fdd1767872bda624c5ae859722267e"
+  },
+  "files": {
+    "emu": "d0fcb070302e9aa30a398e2cd6cedac69b5850124587b550745be615b072e91d",
+    "riscv64-nemu-interpreter-so": "c59173e02e23e1614dd5f5164e0a256a455f3420de609f3d99576f3b69dd274d"
+  }
+}

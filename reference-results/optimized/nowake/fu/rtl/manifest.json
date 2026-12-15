@@ -1,0 +1,52 @@
+{
+  "architecture": "fast",
+  "source": "e9a514d3693e29a3cef6e0020f28020084f1be4eb10194119402a6876ce3da4b",
+  "stage": "rtl",
+  "modules": {
+    "VIAluFix": {
+      "VIAluFix": "761b0ea54af7d44a9d877fac84be5d4707d12da4ba9ab41f2c32f7e38198ff83",
+      "VIAluSrcTypeModule": "48934819220a30ed89f48b34207167eb9f07192b41796f97c83e8a4aac3546c8",
+      "VecDataSplitModule": "f757b9ef5de4a94c2f4f7798d59487540674fb156a163af32db91a909a0247a6",
+      "VIntFixpAlu64b": "0b01238c1d40fc0b0a9c42db4f79971fd7567b1aba43956a41ed7f17ec03d03b",
+      "VIntAdder64b": "31407abe8bc08be3ea242035a73ea23fad25c02b844b5c75e67734acafc6f50d",
+      "VIntMisc64b": "73d52cce376b554f1929cc5f1c972525289d50e4c875563723d405650c087804",
+      "CLZ_7": "b21bf1dd711de9d6af4d27d9d4326c5bd1cd0f1533dacb3fec376a3ba18288d8",
+      "CLZ_9": "3c93721a64a74249d4e1c28cd9fa358d97ceeefe3abed6e749b8d77885442559",
+      "CLZ_6": "ab095493c436051952c4488367d5a749cbef0760a0bd673063fd5fa660c870dc",
+      "CLZ_11": "98878e2e1c025226f43935056abd7a9b985d4ce20ed32519018b39bbeaf88417",
+      "VFixPoint64b": "3918da8b45fe7f9483684ee58b9afb5a051e3b59f22c7bffdb1d69af3d08c912",
+      "Adder_chain_rnd": "61d8c8dde83749f724bbd7839b7a4844021ecd3bbfe2e92a9d11a27b84eef1f4",
+      "Mgu": "cd54eeeed6220215c40493877ebe52efc04c3f9785f702cf646aa8789fdbf10c",
+      "ByteMaskTailGen": "effbf95047e8c37d4f1533e5920e5f518574015e5c2c9df9186be5116209a506",
+      "UIntToContLow1s": "1196c703297a97a4a1888870be786b96439b7221d0fe7ab8a015169ab7e0bb49",
+      "UIntToContLow0s": "fc473dde42be7e2c0d114d7727c54e7414b753eca85f70de0ccf5de864f42e97",
+      "MaskExtractor": "8085f1d0ce0e90fd783e62e4663dbcd84ce2b8d28ab1628d5f18927b4c5e7adf",
+      "Mgtu": "6be31ed4c0ecd41b493272f96eedb84470a07e25ab5011fe87f719768535d5e0",
+      "VDot64b": "c7a5c666f97b3e8def0a28487446dd88b3ab4e17f6c3b65a024455c401ec8152"
+    },
+    "VIMacU": {
+      "VIMacU": "557b9e5c1a2804cae80ee48c60b2a222f52ffc096b5924d6501c545674966972",
+      "VIMacSrcTypeModule": "a01995c786140816124f63cecdc4cc39202ea95141547182c65c6d63285ee268",
+      "VecDataSplitModule": "f757b9ef5de4a94c2f4f7798d59487540674fb156a163af32db91a909a0247a6",
+      "VIMac64b": "cbec2fb83da03ecae3e80292317c1c7e2104842b170374e0edafe8d24cf5fba1",
+      "Mgu": "cd54eeeed6220215c40493877ebe52efc04c3f9785f702cf646aa8789fdbf10c",
+      "ByteMaskTailGen": "effbf95047e8c37d4f1533e5920e5f518574015e5c2c9df9186be5116209a506",
+      "UIntToContLow1s": "1196c703297a97a4a1888870be786b96439b7221d0fe7ab8a015169ab7e0bb49",
+      "UIntToContLow0s": "fc473dde42be7e2c0d114d7727c54e7414b753eca85f70de0ccf5de864f42e97",
+      "MaskExtractor": "8085f1d0ce0e90fd783e62e4663dbcd84ce2b8d28ab1628d5f18927b4c5e7adf",
+      "VDotFold": "a6cfaa7a51466aafbce44beee726cefd9d73917287edf4031c9c52e61cb59249"
+    }
+  },
+  "driver": "cd4003c17cf6bfef72f9bbdb0075b311eccd7a3e049e7fd39f7ee3afefd610d4",
+  "model": "8743d9390c192cf5549c860b6867ff4f2a7b7543d7e2cdf5e5d7f880a9e29350",
+  "netlists": {
+    "VIAluFix": "36c830ead3f2a3d01fa66080610285c62a6f9335b003fc36458e4f49ebfa10d8",
+    "VIMacU": "f46cc7a994c09f5fcd0edf0905d0badf5745266fedca5e6ea9daaa2d8e8e6734"
+  },
+  "files": {
+    "VIAluFix.log": "095e155d12f5ee6cbd86c7a45b3a780478899c2c638741ed44b6e25f632142b5",
+    "VIAluFix.vcd": "dc027279fcd905c2649ae4ead7579c9d55b42e310211f0b0baf0a85827e00a1f",
+    "VIMacU.log": "051167ad10f79c018d6cbaeefdd046574a56f9b2ca9fbc47ab08dcfd0f362c0f",
+    "VIMacU.vcd": "239bcc35acd4688d9cd3869de291812b8126fa2fba7f7fafd29e41ce9daaf0c1"
+  }
+}

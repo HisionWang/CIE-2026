@@ -1,0 +1,21 @@
+diff --git a/src/memory/paddr.c b/src/memory/paddr.c
+index 96e5a6a7..5576b264 100644
+--- a/src/memory/paddr.c
++++ b/src/memory/paddr.c
+@@ -821,6 +821,16 @@ matrix_store_commit_t matrix_store_commit_data;
+ #endif // CONFIG_RV_AME
+ 
+ int check_store_commit(uint64_t *addr, uint64_t *data, uint8_t *mask) {
++  // Kunminghu V2 vector events use element-relative addresses/data/masks.
++  // Canonicalize events contained in one 8B word; keep the strict check below.
++  unsigned offset = *addr & 7;
++  uint16_t aligned_mask = (uint16_t)*mask << offset;
++  if (aligned_mask <= UINT8_MAX) {
++    *addr &= ~0x7ULL;
++    *data <<= offset * 8;
++    *mask = aligned_mask;
++  }
++
+   int result = 0;
+   if (store_queue_overflow()) {
+     printf("NEMU store commit queue overflow.\n");

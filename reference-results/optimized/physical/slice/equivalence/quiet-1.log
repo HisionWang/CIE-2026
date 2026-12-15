@@ -1,0 +1,551 @@
+
+ /----------------------------------------------------------------------------\
+ |                                                                            |
+ |  yosys -- Yosys Open SYnthesis Suite                                       |
+ |                                                                            |
+ |  Copyright (C) 2012 - 2020  Claire Xenia Wolf <claire@yosyshq.com>         |
+ |                                                                            |
+ |  Permission to use, copy, modify, and/or distribute this software for any  |
+ |  purpose with or without fee is hereby granted, provided that the above    |
+ |  copyright notice and this permission notice appear in all copies.         |
+ |                                                                            |
+ |  THE SOFTWARE IS PROVIDED "AS IS" AND THE AUTHOR DISCLAIMS ALL WARRANTIES  |
+ |  WITH REGARD TO THIS SOFTWARE INCLUDING ALL IMPLIED WARRANTIES OF          |
+ |  MERCHANTABILITY AND FITNESS. IN NO EVENT SHALL THE AUTHOR BE LIABLE FOR   |
+ |  ANY SPECIAL, DIRECT, INDIRECT, OR CONSEQUENTIAL DAMAGES OR ANY DAMAGES    |
+ |  WHATSOEVER RESULTING FROM LOSS OF USE, DATA OR PROFITS, WHETHER IN AN     |
+ |  ACTION OF CONTRACT, NEGLIGENCE OR OTHER TORTIOUS ACTION, ARISING OUT OF   |
+ |  OR IN CONNECTION WITH THE USE OR PERFORMANCE OF THIS SOFTWARE.            |
+ |                                                                            |
+ \----------------------------------------------------------------------------/
+
+ Yosys 0.33 (git sha1 2584903a060)
+
+
+-- Executing script file `compare.ys' --
+
+1. Executing Liberty frontend: cells.lib
+Ignoring cell CLKGATETST_X1 with missing function on output IQ.
+Ignoring cell CLKGATETST_X2 with missing function on output IQ.
+Ignoring cell CLKGATETST_X4 with missing function on output IQ.
+Ignoring cell CLKGATETST_X8 with missing function on output IQ.
+Ignoring cell CLKGATE_X1 with missing function on output IQ.
+Ignoring cell CLKGATE_X2 with missing function on output IQ.
+Ignoring cell CLKGATE_X4 with missing function on output IQ.
+Ignoring cell CLKGATE_X8 with missing function on output IQ.
+Imported 127 cell types from liberty file.
+
+2. Executing Verilog-2005 frontend: gold.v
+Parsing Verilog input from `gold.v' to AST representation.
+Generating RTLIL representation for module `\gold'.
+Successfully finished Verilog frontend.
+
+3. Executing Verilog-2005 frontend: gate.v
+Parsing Verilog input from `gate.v' to AST representation.
+Generating RTLIL representation for module `\gate'.
+Successfully finished Verilog frontend.
+
+4. Executing HIERARCHY pass (managing design hierarchy).
+
+5. Executing PROC pass (convert processes to netlists).
+
+5.1. Executing PROC_CLEAN pass (remove empty switches from decision trees).
+Cleaned up 0 empty switches.
+
+5.2. Executing PROC_RMDEAD pass (remove dead branches from decision trees).
+Removed a total of 0 dead cases.
+
+5.3. Executing PROC_PRUNE pass (remove redundant assignments in processes).
+Removed 0 redundant assignments.
+Promoted 0 assignments to connections.
+
+5.4. Executing PROC_INIT pass (extract init attributes).
+
+5.5. Executing PROC_ARST pass (detect async resets in processes).
+
+5.6. Executing PROC_ROM pass (convert switches to ROMs).
+Converted 0 switches.
+
+5.7. Executing PROC_MUX pass (convert decision trees to multiplexers).
+
+5.8. Executing PROC_DLATCH pass (convert process syncs to latches).
+
+5.9. Executing PROC_DFF pass (convert process syncs to FFs).
+
+5.10. Executing PROC_MEMWR pass (convert process memory writes to cells).
+
+5.11. Executing PROC_CLEAN pass (remove empty switches from decision trees).
+Cleaned up 0 empty switches.
+
+5.12. Executing OPT_EXPR pass (perform const folding).
+Optimizing module gate.
+Optimizing module gold.
+Optimizing module XOR2_X2.
+Optimizing module XOR2_X1.
+Optimizing module XNOR2_X2.
+Optimizing module XNOR2_X1.
+Optimizing module TLAT_X1.
+Optimizing module TINV_X1.
+Optimizing module TBUF_X16.
+Optimizing module TBUF_X8.
+Optimizing module TBUF_X4.
+Optimizing module TBUF_X2.
+Optimizing module TBUF_X1.
+Optimizing module SDFF_X2.
+Optimizing module SDFF_X1.
+Optimizing module SDFFS_X2.
+Optimizing module SDFFS_X1.
+Optimizing module SDFFR_X2.
+Optimizing module SDFFR_X1.
+Optimizing module SDFFRS_X2.
+Optimizing module SDFFRS_X1.
+Optimizing module OR4_X4.
+Optimizing module OR4_X2.
+Optimizing module OR4_X1.
+Optimizing module OR3_X4.
+Optimizing module OR3_X2.
+Optimizing module OR3_X1.
+Optimizing module OR2_X4.
+Optimizing module OR2_X2.
+Optimizing module OR2_X1.
+Optimizing module OAI222_X4.
+<suppressed ~1 debug messages>
+Optimizing module OAI222_X2.
+Optimizing module OAI222_X1.
+Optimizing module OAI221_X4.
+<suppressed ~1 debug messages>
+Optimizing module OAI221_X2.
+Optimizing module OAI221_X1.
+Optimizing module OAI211_X4.
+Optimizing module OAI211_X2.
+Optimizing module OAI211_X1.
+Optimizing module OAI33_X1.
+Optimizing module OAI22_X4.
+Optimizing module OAI22_X2.
+Optimizing module OAI22_X1.
+Optimizing module OAI21_X4.
+Optimizing module OAI21_X2.
+Optimizing module OAI21_X1.
+Optimizing module NOR4_X4.
+Optimizing module NOR4_X2.
+Optimizing module NOR4_X1.
+Optimizing module NOR3_X4.
+Optimizing module NOR3_X2.
+Optimizing module NOR3_X1.
+Optimizing module NOR2_X4.
+Optimizing module NOR2_X2.
+Optimizing module NOR2_X1.
+Optimizing module NAND4_X4.
+Optimizing module NAND4_X2.
+Optimizing module NAND4_X1.
+Optimizing module NAND3_X4.
+Optimizing module NAND3_X2.
+Optimizing module NAND3_X1.
+Optimizing module NAND2_X4.
+Optimizing module NAND2_X2.
+Optimizing module NAND2_X1.
+Optimizing module MUX2_X2.
+Optimizing module MUX2_X1.
+Optimizing module LOGIC1_X1.
+Optimizing module LOGIC0_X1.
+Optimizing module INV_X32.
+Optimizing module INV_X16.
+Optimizing module INV_X8.
+Optimizing module INV_X4.
+Optimizing module INV_X2.
+Optimizing module INV_X1.
+Optimizing module HA_X1.
+Optimizing module FILLCELL_X32.
+Optimizing module FILLCELL_X16.
+Optimizing module FILLCELL_X8.
+Optimizing module FILLCELL_X4.
+Optimizing module FILLCELL_X2.
+Optimizing module TAPCELL_X1.
+Optimizing module FILLCELL_X1.
+Optimizing module FA_X1.
+Optimizing module DLL_X2.
+Optimizing module DLL_X1.
+Optimizing module DLH_X2.
+Optimizing module DLH_X1.
+Optimizing module DFF_X2.
+Optimizing module DFF_X1.
+Optimizing module DFFS_X2.
+Optimizing module DFFS_X1.
+Optimizing module DFFR_X2.
+Optimizing module DFFR_X1.
+Optimizing module DFFRS_X2.
+Optimizing module DFFRS_X1.
+Optimizing module CLKBUF_X3.
+Optimizing module CLKBUF_X2.
+Optimizing module CLKBUF_X1.
+Optimizing module BUF_X32.
+Optimizing module BUF_X16.
+Optimizing module BUF_X8.
+Optimizing module BUF_X4.
+Optimizing module BUF_X2.
+Optimizing module BUF_X1.
+Optimizing module AOI222_X4.
+<suppressed ~1 debug messages>
+Optimizing module AOI222_X2.
+Optimizing module AOI222_X1.
+Optimizing module AOI221_X4.
+<suppressed ~1 debug messages>
+Optimizing module AOI221_X2.
+Optimizing module AOI221_X1.
+Optimizing module AOI211_X4.
+<suppressed ~1 debug messages>
+Optimizing module AOI211_X2.
+Optimizing module AOI211_X1.
+Optimizing module AOI22_X4.
+Optimizing module AOI22_X2.
+Optimizing module AOI22_X1.
+Optimizing module AOI21_X4.
+Optimizing module AOI21_X2.
+Optimizing module AOI21_X1.
+Optimizing module ANTENNA_X1.
+Optimizing module AND4_X4.
+Optimizing module AND4_X2.
+Optimizing module AND4_X1.
+Optimizing module AND3_X4.
+Optimizing module AND3_X2.
+Optimizing module AND3_X1.
+Optimizing module AND2_X4.
+Optimizing module AND2_X2.
+Optimizing module AND2_X1.
+
+6. Executing FLATTEN pass (flatten design).
+<suppressed ~5525 debug messages>
+
+7. Executing CHECK pass (checking for obvious problems).
+Checking module gate...
+Checking module gold...
+Found and reported 0 problems.
+
+8. Printing statistics.
+
+=== gate ===
+
+   Number of wires:              18733
+   Number of wire bits:          18962
+   Number of public wires:       12479
+   Number of public wire bits:   12708
+   Number of memories:               0
+   Number of memory bits:            0
+   Number of processes:              0
+   Number of cells:               6237
+     $_AND_                       1721
+     $_NOT_                       2220
+     $_OR_                        1539
+     $_XOR_                        738
+     $not                           19
+
+=== gold ===
+
+   Number of wires:              18226
+   Number of wire bits:          18455
+   Number of public wires:       11973
+   Number of public wire bits:   12202
+   Number of memories:               0
+   Number of memory bits:            0
+   Number of processes:              0
+   Number of cells:               6236
+     $_AND_                       1721
+     $_NOT_                       2219
+     $_OR_                        1539
+     $_XOR_                        738
+     $not                           19
+
+9. Executing MITER pass (creating miter circuit).
+Creating miter cell "compare" with gold cell "gold" and gate cell "gate".
+
+9.1. Executing FLATTEN pass (flatten design).
+<suppressed ~2 debug messages>
+
+9.2. Executing OPT_EXPR pass (perform const folding).
+Optimizing module compare.
+<suppressed ~217 debug messages>
+Removed 89 unused cells and 5651 unused wires.
+
+10. Executing HIERARCHY pass (managing design hierarchy).
+
+10.1. Analyzing design hierarchy..
+Top module:  \compare
+
+10.2. Analyzing design hierarchy..
+Top module:  \compare
+Removing unused module `\AND2_X1'.
+Removing unused module `\AND2_X2'.
+Removing unused module `\AND2_X4'.
+Removing unused module `\AND3_X1'.
+Removing unused module `\AND3_X2'.
+Removing unused module `\AND3_X4'.
+Removing unused module `\AND4_X1'.
+Removing unused module `\AND4_X2'.
+Removing unused module `\AND4_X4'.
+Removing unused module `\ANTENNA_X1'.
+Removing unused module `\AOI211_X1'.
+Removing unused module `\AOI211_X2'.
+Removing unused module `\AOI211_X4'.
+Removing unused module `\AOI21_X1'.
+Removing unused module `\AOI21_X2'.
+Removing unused module `\AOI21_X4'.
+Removing unused module `\AOI221_X1'.
+Removing unused module `\AOI221_X2'.
+Removing unused module `\AOI221_X4'.
+Removing unused module `\AOI222_X1'.
+Removing unused module `\AOI222_X2'.
+Removing unused module `\AOI222_X4'.
+Removing unused module `\AOI22_X1'.
+Removing unused module `\AOI22_X2'.
+Removing unused module `\AOI22_X4'.
+Removing unused module `\BUF_X1'.
+Removing unused module `\BUF_X16'.
+Removing unused module `\BUF_X2'.
+Removing unused module `\BUF_X32'.
+Removing unused module `\BUF_X4'.
+Removing unused module `\BUF_X8'.
+Removing unused module `\CLKBUF_X1'.
+Removing unused module `\CLKBUF_X2'.
+Removing unused module `\CLKBUF_X3'.
+Removing unused module `\DFFRS_X1'.
+Removing unused module `\DFFRS_X2'.
+Removing unused module `\DFFR_X1'.
+Removing unused module `\DFFR_X2'.
+Removing unused module `\DFFS_X1'.
+Removing unused module `\DFFS_X2'.
+Removing unused module `\DFF_X1'.
+Removing unused module `\DFF_X2'.
+Removing unused module `\DLH_X1'.
+Removing unused module `\DLH_X2'.
+Removing unused module `\DLL_X1'.
+Removing unused module `\DLL_X2'.
+Removing unused module `\FA_X1'.
+Removing unused module `\FILLCELL_X1'.
+Removing unused module `\FILLCELL_X16'.
+Removing unused module `\FILLCELL_X2'.
+Removing unused module `\FILLCELL_X32'.
+Removing unused module `\FILLCELL_X4'.
+Removing unused module `\FILLCELL_X8'.
+Removing unused module `\HA_X1'.
+Removing unused module `\INV_X1'.
+Removing unused module `\INV_X16'.
+Removing unused module `\INV_X2'.
+Removing unused module `\INV_X32'.
+Removing unused module `\INV_X4'.
+Removing unused module `\INV_X8'.
+Removing unused module `\LOGIC0_X1'.
+Removing unused module `\LOGIC1_X1'.
+Removing unused module `\MUX2_X1'.
+Removing unused module `\MUX2_X2'.
+Removing unused module `\NAND2_X1'.
+Removing unused module `\NAND2_X2'.
+Removing unused module `\NAND2_X4'.
+Removing unused module `\NAND3_X1'.
+Removing unused module `\NAND3_X2'.
+Removing unused module `\NAND3_X4'.
+Removing unused module `\NAND4_X1'.
+Removing unused module `\NAND4_X2'.
+Removing unused module `\NAND4_X4'.
+Removing unused module `\NOR2_X1'.
+Removing unused module `\NOR2_X2'.
+Removing unused module `\NOR2_X4'.
+Removing unused module `\NOR3_X1'.
+Removing unused module `\NOR3_X2'.
+Removing unused module `\NOR3_X4'.
+Removing unused module `\NOR4_X1'.
+Removing unused module `\NOR4_X2'.
+Removing unused module `\NOR4_X4'.
+Removing unused module `\OAI211_X1'.
+Removing unused module `\OAI211_X2'.
+Removing unused module `\OAI211_X4'.
+Removing unused module `\OAI21_X1'.
+Removing unused module `\OAI21_X2'.
+Removing unused module `\OAI21_X4'.
+Removing unused module `\OAI221_X1'.
+Removing unused module `\OAI221_X2'.
+Removing unused module `\OAI221_X4'.
+Removing unused module `\OAI222_X1'.
+Removing unused module `\OAI222_X2'.
+Removing unused module `\OAI222_X4'.
+Removing unused module `\OAI22_X1'.
+Removing unused module `\OAI22_X2'.
+Removing unused module `\OAI22_X4'.
+Removing unused module `\OAI33_X1'.
+Removing unused module `\OR2_X1'.
+Removing unused module `\OR2_X2'.
+Removing unused module `\OR2_X4'.
+Removing unused module `\OR3_X1'.
+Removing unused module `\OR3_X2'.
+Removing unused module `\OR3_X4'.
+Removing unused module `\OR4_X1'.
+Removing unused module `\OR4_X2'.
+Removing unused module `\OR4_X4'.
+Removing unused module `\SDFFRS_X1'.
+Removing unused module `\SDFFRS_X2'.
+Removing unused module `\SDFFR_X1'.
+Removing unused module `\SDFFR_X2'.
+Removing unused module `\SDFFS_X1'.
+Removing unused module `\SDFFS_X2'.
+Removing unused module `\SDFF_X1'.
+Removing unused module `\SDFF_X2'.
+Removing unused module `\TAPCELL_X1'.
+Removing unused module `\TBUF_X1'.
+Removing unused module `\TBUF_X16'.
+Removing unused module `\TBUF_X2'.
+Removing unused module `\TBUF_X4'.
+Removing unused module `\TBUF_X8'.
+Removing unused module `\TINV_X1'.
+Removing unused module `\TLAT_X1'.
+Removing unused module `\XNOR2_X1'.
+Removing unused module `\XNOR2_X2'.
+Removing unused module `\XOR2_X1'.
+Removing unused module `\XOR2_X2'.
+Removing unused module `\gate'.
+Removing unused module `\gold'.
+Removed 129 unused modules.
+
+11. Executing OPT_CLEAN pass (remove unused cells and wires).
+Finding unused cells or wires in module \compare..
+Removed 0 unused cells and 19149 unused wires.
+<suppressed ~19149 debug messages>
+
+12. Executing OPT pass (performing simple optimizations).
+
+12.1. Executing OPT_EXPR pass (perform const folding).
+Optimizing module compare.
+<suppressed ~3 debug messages>
+
+12.2. Executing OPT_MERGE pass (detect identical cells).
+Finding identical cells in module `\compare'.
+<suppressed ~7884 debug messages>
+Removed a total of 2628 cells.
+
+12.3. Executing OPT_MUXTREE pass (detect dead branches in mux trees).
+Running muxtree optimizer on module \compare..
+  Creating internal representation of mux trees.
+  No muxes found in this module.
+Removed 0 multiplexer ports.
+
+12.4. Executing OPT_REDUCE pass (consolidate $*mux and $reduce_* inputs).
+  Optimizing cells in module \compare.
+Performed a total of 0 changes.
+
+12.5. Executing OPT_MERGE pass (detect identical cells).
+Finding identical cells in module `\compare'.
+Removed a total of 0 cells.
+
+12.6. Executing OPT_SHARE pass.
+
+12.7. Executing OPT_DFF pass (perform DFF optimizations).
+
+12.8. Executing OPT_CLEAN pass (remove unused cells and wires).
+Finding unused cells or wires in module \compare..
+Removed 0 unused cells and 1763 unused wires.
+<suppressed ~1 debug messages>
+
+12.9. Executing OPT_EXPR pass (perform const folding).
+Optimizing module compare.
+
+12.10. Rerunning OPT passes. (Maybe there is more to do..)
+
+12.11. Executing OPT_MUXTREE pass (detect dead branches in mux trees).
+Running muxtree optimizer on module \compare..
+  Creating internal representation of mux trees.
+  No muxes found in this module.
+Removed 0 multiplexer ports.
+
+12.12. Executing OPT_REDUCE pass (consolidate $*mux and $reduce_* inputs).
+  Optimizing cells in module \compare.
+Performed a total of 0 changes.
+
+12.13. Executing OPT_MERGE pass (detect identical cells).
+Finding identical cells in module `\compare'.
+Removed a total of 0 cells.
+
+12.14. Executing OPT_SHARE pass.
+
+12.15. Executing OPT_DFF pass (perform DFF optimizations).
+
+12.16. Executing OPT_CLEAN pass (remove unused cells and wires).
+Finding unused cells or wires in module \compare..
+Removed 30 unused cells and 43 unused wires.
+<suppressed ~57 debug messages>
+
+12.17. Executing OPT_EXPR pass (perform const folding).
+Optimizing module compare.
+
+12.18. Rerunning OPT passes. (Maybe there is more to do..)
+
+12.19. Executing OPT_MUXTREE pass (detect dead branches in mux trees).
+Running muxtree optimizer on module \compare..
+  Creating internal representation of mux trees.
+  No muxes found in this module.
+Removed 0 multiplexer ports.
+
+12.20. Executing OPT_REDUCE pass (consolidate $*mux and $reduce_* inputs).
+  Optimizing cells in module \compare.
+Performed a total of 0 changes.
+
+12.21. Executing OPT_MERGE pass (detect identical cells).
+Finding identical cells in module `\compare'.
+Removed a total of 0 cells.
+
+12.22. Executing OPT_SHARE pass.
+
+12.23. Executing OPT_DFF pass (perform DFF optimizations).
+
+12.24. Executing OPT_CLEAN pass (remove unused cells and wires).
+Finding unused cells or wires in module \compare..
+
+12.25. Executing OPT_EXPR pass (perform const folding).
+Optimizing module compare.
+
+12.26. Finished OPT passes. (There is nothing left to do.)
+
+13. Executing CHECK pass (checking for obvious problems).
+Checking module compare...
+Found and reported 0 problems.
+
+14. Printing statistics.
+
+=== compare ===
+
+   Number of wires:              10373
+   Number of wire bits:          10517
+   Number of public wires:        5205
+   Number of public wire bits:    5349
+   Number of memories:               0
+   Number of memory bits:            0
+   Number of processes:              0
+   Number of cells:               9512
+     $_AND_                       2395
+     $_NOT_                       3512
+     $_OR_                        2333
+     $_XOR_                       1270
+     $eqx                            1
+     $not                            1
+
+15. Executing SAT pass (solving SAT problems in the circuit).
+
+Setting up SAT problem:
+Final constraint equation: { } = { }
+Imported 9512 cells to SAT database.
+Import proof-constraint: \trigger = 1'0
+Final proof equation: \trigger = 1'0
+
+Solving problem with 46784 variables and 120905 clauses..
+SAT proof finished - no model found: SUCCESS!
+
+                  /$$$$$$      /$$$$$$$$     /$$$$$$$    
+                 /$$__  $$    | $$_____/    | $$__  $$   
+                | $$  \ $$    | $$          | $$  \ $$   
+                | $$  | $$    | $$$$$       | $$  | $$   
+                | $$  | $$    | $$__/       | $$  | $$   
+                | $$/$$ $$    | $$          | $$  | $$   
+                |  $$$$$$/ /$$| $$$$$$$$ /$$| $$$$$$$//$$
+                 \____ $$$|__/|________/|__/|_______/|__/
+                       \__/                              
+
+End of script. Logfile hash: 1918a10f5f, CPU: user 75.24s system 0.58s, MEM: 101.62 MB peak
+Yosys 0.33 (git sha1 2584903a060)
+Time spent: 83% 1x sat (62 sec), 3% 6x opt_expr (2 sec), ...

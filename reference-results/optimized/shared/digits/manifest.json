@@ -1,0 +1,92 @@
+{
+  "build": {
+    "emu": {
+      "architecture": "shared",
+      "wakeup": "1",
+      "config": "MinimalConfig",
+      "num_cores": 1,
+      "trace": "0",
+      "dramsim3": 0,
+      "source": "e9a514d3693e29a3cef6e0020f28020084f1be4eb10194119402a6876ce3da4b",
+      "rtl": {
+        "VIAluFix": "8dd458cb5aa2cdcff56afe76f78044eabd4a71670cc25eadb2d3d4c2497c46f1",
+        "VIMacU": "b5611e61b8ea71495e27a3817866aac00c68caa68169afae92b10d24bb508725",
+        "VDotFold": "a6cfaa7a51466aafbce44beee726cefd9d73917287edf4031c9c52e61cb59249",
+        "BypassNetwork": "7a7925cdba698cfa70f9fe7a1fcb242819793f1195aa0c608f9bf1492e0c5554",
+        "Scheduler_2": "47f4444b7330a9f8e89694b9c77618352dbdee41944184f475d731eb0354a5f1"
+      },
+      "files": {
+        "emu": "e2c7d40024e24a7e0cb50d5d0892ec86faad2addd6b35b9f5f2793be719ad78f"
+      }
+    },
+    "nemu": {
+      "source": "70a0f5444056caf68c96f63f64634f85ce8a3fbd93535680061f18da72b6b44f",
+      "files": {
+        "riscv64-nemu-interpreter-so": "49bd0277d674df8b2f4203a38a21ee192a10af2e7bcf8c481c8e52ae623fd822"
+      }
+    },
+    "apps": {
+      "source": "b37005be0f140092881a543eff06a68f1a853f030f0ed7472fa516d31b1a6a54",
+      "files": {
+        "boot.bin": "fea548655a8b6eecacace83e2f4380a18b8aa83bce964c8aae4cffbe2f5a9724",
+        "hello.bin": "aeb0460d355b6425f85e9da355fb60da62ecd5702f899b0eded96f8d2fa45578",
+        "hello.elf": "9115b101bdff1a3d311e0a8aa628f883e660c7e4f81ec1250e7b9ecdd6fe5999",
+        "hello.txt": "e502b0cc44906c7a42ac8bc34ad6840f57248361b8cefe0919557bc5aea6adf9",
+        "existing.bin": "c988b608cb20fb66d7c758ea1464310c36f64428a8f3c28d343789daad1b2d35",
+        "existing.elf": "b5500f9637856857f04afeccf86c1b5c3d1625002d37f6edbc65770937594057",
+        "existing.txt": "7b398a67c76dfa8f267e906ba6c2ef86c4b2b0e82f8936c4c10fe8fee9f57bc8",
+        "regression.bin": "32af26876434f28cb23f8847b68bf214c3b07084e7c9154e839b895729693d20",
+        "regression.elf": "c90fb257c9d7f9316d556c7a6e0b47db203569b51c22ddfe907cd4525d2a108e",
+        "regression.txt": "74f98547e474289237fc88136599a611e880dc3b1d89c94bb5e8cd1f612876bc",
+        "latency.bin": "79aa054094fc9fcad7858394cfb22c62b3c8f44adbc08637d405cf6f1278b5a0",
+        "latency.elf": "a3ee27c09c3098e1f45640fe61803e008deaf2b42df36278a11215afd99297a0",
+        "latency.txt": "5f1aa0f2e742c4e3d2dbdf154046c2fd79e57fd04af9523242c25358415e829b",
+        "contract.bin": "c5035eefab9a20a67d1d4f329673de6ee8f4af499e417d2246c6b84a69ac01ad",
+        "contract.elf": "e103d7d234f571a270dbd2eca0f71cc8c65549eca492f052385329bff9ddf82c",
+        "contract.txt": "9468c48c5aed720fa877690b33d6e00d7bbfdcfeb25903996fb4edd2fe6ef5dc",
+        "throughput.bin": "a345c39d97f742caa6b341be0dfdd3021d1ca6009597d68174eeca852842d180",
+        "throughput.elf": "18d4825e1599cf7c423e2013e8b91ba904e7336a2c62a72f4fa067fbf8c1b9bb",
+        "throughput.txt": "9d5395f16501158ac60f54d41cc7923364f03269caed63ac0333466c09217c2c",
+        "gemv.bin": "4a355412cb8f2d7f4494ac423d8874db6c94a71d7fd66272f3f867a17e29ad51",
+        "gemv.elf": "66259f269c1a23325db3f1433987e3032690a44a3c551715664e4308f46b6731",
+        "gemv.txt": "c7b752beef187a86292b14b5bbedbdddb567a4f06439886d068f2c208def6532",
+        "sweep.bin": "543820f08ea4dc0cd2ccbca286c3a2821ac33c043bf397d275f5117259272f13",
+        "sweep.elf": "65196bdd3f73b749f8db938052bc6ed6f6f60df58a0e4150e2e4ecad23905a68",
+        "sweep.txt": "f0760d5c5ee71f8a423fbdb9fd37005e68065570c980d289a0e668f7e75f4f27",
+        "hazards.bin": "f2089b800ef002b4dd789d7c96620e5989bb0d0d1da5ef7c83c6c01b72c546ad",
+        "hazards.elf": "66c87f1fcb68c47d807b4f48d33a9036a4428b8cf9c25fcd31be7edba792ccf5",
+        "hazards.txt": "4db83bf4702d0d2686f8b7328f7bcbcd6326574fa6465f637677446d89ed28c3",
+        "extended.bin": "1c520c9d94d38231ed155f0cfa2529992119c30d2779e71a0a875d541e5d91ea",
+        "extended.elf": "183ac5404240da47692af72f5e921095b92d5de7a63ebdaf3cc9eec17f19160a",
+        "extended.txt": "bc971259668964fc17c3d48b658d95fc340635e5bda443941055f975ea5f24ae",
+        "redirect.bin": "7dfc6a5f9007c9c4b35622ed1e5e345eca52580e9268395db66c2159019f4412",
+        "redirect.elf": "84bbce6da0a7dcf609b7294a17e06e9e2bfaaf105b3c5f9e5308ab7128442bda",
+        "redirect.txt": "74d804aefe1ca3b199e88793affbfd0f97b21237a10fb09e98325038ebeb52c0"
+      }
+    }
+  },
+  "sources": {
+    "examples/digits/abi.py": "4a56a16ae441e546161cdc2f696f3c167cccca09b34bda76262e7d365be8dace",
+    "examples/digits/model.json": "ddfbc7f66422b380b53eb0e13a4a3a24eaf7411058f4058e56d96538aea8aa4a",
+    "examples/digits/model.py": "3b01d5a7f07926ec4b16725f9df79ac7788eff67503d1bfa99e95f54ce9d09ee",
+    "examples/digits/train.py": "fcb06c19bccb1b886af1daf1776372447121542d91c40e2626d7124759f4308d",
+    "examples/digits/optdigits.tra.gz": "8a8d95daa5a2d60207e90b3c72f6ca8c5c3b9b350c059f5bdaeb63b01e3f1ed1",
+    "examples/digits/optdigits.tes.gz": "34af3b9b1a8afa599fef9fa56f4d7d4933c3e969bdf02f3fa698213eb8c8adec",
+    "examples/digits/Makefile": "9e189a172b36fb71fe17c63d022f82fd95d8ecb9a081f6bfda683db51858b56c",
+    "examples/digits/main.c": "630c94ae446cc5474575fe168e05ce6dd6f4de99f59929dec7b83093440d0f7e",
+    "examples/digits/vector.S": "8a1c3c0fb378ddd81a2e2515fd50168221998fd2d5d5c6a61a4b492341493d3d",
+    "tests/target/common.h": "226a987e9e957241e6914592b6e44f4e072c4873b224bfb88c926ac6d01ecb5e",
+    "tests/test_nemu.py": "8913c27d813dbb4454dd258cef52083c5ae920c9fe49492a0b7c34b5096f42c0"
+  },
+  "fixture": "2e35f83bae92ecb221d85142daba903fca76eb939e7a760af2329be133cd979f",
+  "images": {
+    "digits.bin": "a30d28efefcdbe7531bf52318620d9e9045eab2753392846ec49f9a76fcddde2",
+    "digits.elf": "eef9c2e12508c94df70c5dbd8fe89ced634d1591be24b8b23f68809ab3ddfd0f",
+    "digits.txt": "d71004da4f0e03cf0facbe2141840ffb1ec1af53e45da108086b492219cb16ea"
+  },
+  "files": {
+    "digits.log": "0bc6f9f3a676693684cf505cb400acaab53c0fd253d3fdd5b31004f4ff75679a",
+    "abi.log": "df4dbeb039ae8e074f5fd572263343bea84bc0087d3fd87ee3276cfd54c555ee",
+    "abi.bin.gz": "68028cbb0ee7835dfdec72bdace163d11c1164196f898d1647c8483921a82dc5"
+  }
+}

@@ -1,70 +1,79 @@
 #!/usr/bin/env python3
-"""Run real RTL/NEMU DiffTest; timeout, missing markers and false passes fail."""
+"""Verify attested artifacts and run the RTL, NEMU and application suites."""
 
 import argparse
+from concurrent.futures import ThreadPoolExecutor
 import os
-import re
 import sys
 
+from acceptance import FAILURE, KERNEL_MARKERS, SUITES, UNIT_MARKERS, validate_simulation
 from apply_patches import check_sources
-from common import APP_IMAGES, BUILD, EMU, REF, RESULTS, ROOT, main_guard, require, run, sha256, write_json
-
-
-def plain(text):
-    return re.sub(r"\x1b\[[0-9;]*m", "", text)
+from artifacts import test_sources, validate_build
+from common import (APP_IMAGES, BUILD, EMU, REF, RESULTS, ROOT, architecture,
+                    main_guard, require, run, sha256, write_json)
 
 
 def simulate(image, name, *, markers=()):
+    directory = BUILD / "sim" / image
+    directory.mkdir(parents=True, exist_ok=True)
     command = [EMU, f"--diff={REF}", "-F", BUILD / "boot.bin",
                "-i", BUILD / "images" / f"{image}.bin",
-               "--ram-size=128MB", "-C", os.environ.get("MAX_CYCLES", "2000000")]
-    proc = run(command, cwd=BUILD, log=RESULTS / name)
-    text = plain(proc.stdout)
-    require("Difftest enabled." in text and
-            f"The reference model is {REF}" in text,
-            f"Reference model not enabled: {name}")
-    require("HIT GOOD TRAP" in text, f"No GOOD TRAP: {name}")
-    require(not re.search(r"ABORT|BAD TRAP|Mismatch|FAIL=[1-9]|STAGE3 FAIL", text),
-            f"Simulation reported failure: {name}")
-    for marker in markers:
-        require(marker in text, f"Missing result marker {marker!r} in {name}")
+               "--ram-size=128MB", "-C", os.environ.get("MAX_CYCLES", "3000000")]
+    proc = run(command, cwd=directory, log=RESULTS / name,
+               env={"OMP_NUM_THREADS": "1", "OMP_THREAD_LIMIT": "1"})
+    validate_simulation(proc.stdout, image, name, markers, REF)
     print(f"SIMULATION PASS {name}")
+    return name
+
+
+def unit(script, options, log, markers):
+    proc = run([sys.executable, ROOT / "tests" / script, REF, *options], log=RESULTS / log)
+    require(not FAILURE.search(proc.stdout) and
+            all(proc.stdout.splitlines().count(m) == 1 for m in markers),
+            f"Reference tests failed: {log}")
+    return log
 
 
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
-    parser.add_argument("--suite", choices=("all", "unit", "hello", "existing",
-                                           "regression", "latency"),
-                        default="all")
+    parser.add_argument("--suite", choices=("all", "unit", "kernels", *APP_IMAGES), default="all")
     args = parser.parse_args()
+    jobs = int(os.environ.get("SIM_JOBS", "1"))
+    require(jobs > 0, "SIM_JOBS must be positive")
     check_sources()
     RESULTS.mkdir(parents=True, exist_ok=True)
     BUILD.mkdir(parents=True, exist_ok=True)
+    suites = [k for k in APP_IMAGES if args.suite in ("all", k)]
+    components = ["nemu"]
+    if args.suite != "unit":
+        components.append("apps")
+    if suites:
+        components.append("emu")
+    records = {c: validate_build(c) for c in components}
+    tests = test_sources()
+    report = RESULTS / f"run-{args.suite}.json"
+    report.unlink(missing_ok=True)
+    logs = []
     if args.suite in ("all", "unit"):
-        proc = run([sys.executable, ROOT / "tests/test_nemu.py", REF],
-                   log=RESULTS / "nemu_unit.log")
-        require("NEMU_UNIT PASS random=2048 illegal=9 store_abi=168" in proc.stdout,
-                "NEMU ABI unit tests failed")
-    if args.suite in ("all", "hello"):
-        simulate("hello", "hello.log", markers=("hello xiangshan, I am ", "IP address "))
-    if args.suite in ("all", "existing"):
-        simulate("existing", "existing_five_cases.log",
-                 markers=("PASS=5", "FAIL=0", "vadd: 2 4 6 8 10 12 14 16"))
-    if args.suite in ("all", "regression"):
-        simulate("regression", "stage3_regression.log",
-                 markers=("PASS=1224 FAIL=0", "STAGE3 PASS"))
-    if args.suite in ("all", "latency"):
-        simulate("latency", "latency_serialized.log",
-                 markers=("LATENCY_CHECK FAIL=0", "STAGE3 PASS"))
+        logs.append(unit("test_nemu.py", ["--extended"], "nemu_unit.log", UNIT_MARKERS))
+    if args.suite in ("all", "kernels"):
+        logs.append(unit("test_gemv.py", [BUILD / "images"], "nemu_gemv.log", KERNEL_MARKERS))
+
+    def guest(image):
+        name, markers = SUITES[image]
+        return simulate(image, name, markers=markers)
+
+    if suites:
+        with ThreadPoolExecutor(max_workers=min(jobs, len(suites))) as pool:
+            logs.extend(pool.map(guest, suites))
+    require(records == {c: validate_build(c) for c in components} and tests == test_sources(),
+            "Build or tests changed while tests were running")
     provenance = {
-        "suite": args.suite, "emulator": str(EMU),
-        "emulator_sha256": sha256(EMU) if EMU.is_file() else None,
-        "reference": str(REF), "reference_sha256": sha256(REF),
-        "boot_sha256": sha256(BUILD / "boot.bin") if (BUILD / "boot.bin").is_file() else None,
-        "images": {f"{name}.bin": sha256(BUILD / "images" / f"{name}.bin")
-                   for name in APP_IMAGES if (BUILD / "images" / f"{name}.bin").is_file()},
+        "schema": 2, "suite": args.suite, "architecture": architecture(),
+        "emulator": str(EMU), "reference": str(REF), "build": records, "tests": tests,
+        "logs": {name: sha256(RESULTS / name) for name in logs},
     }
-    write_json(RESULTS / f"run-{args.suite}.json", provenance)
+    write_json(report, provenance)
     print(f"TEST PASS suite={args.suite}")
 
 

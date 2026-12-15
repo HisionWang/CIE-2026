@@ -1,0 +1,9 @@
+{
+  "patches/xiangshan/0001-integrate-vdot.patch": "d93c3c465bcee784fb3e9172729941e5f7409c7deb21e76d00eda427163af3c3",
+  "patches/xiangshan/0002-quiet-performance-debug.patch": "28329410b9673406be6668aa12d6b941ef2a5cacab62bddc363c16912e772c98",
+  "patches/nemu/0001-add-vdot-reference.patch": "ed17b42086dcbca4334b874bf90dd7973b5c3825366b159f135b1e6f15b26cf1",
+  "patches/nemu/0002-normalize-vector-store-events.patch": "a8ee9fab29efba248aa038dd6e0fff9608aafbea42f0f442a8c23febe2b732b7",
+  "patches/nexus-am/0001-add-vdot-applications.patch": "a11ba85c6237332bf106ad1251c792facfad9e77eddee62b06419ac2122f5cb2",
+  "patches/rocket-chip/0001-define-vdot-encoding.patch": "00d4db15d935f494ee64e23988f2e1badc323e22a52d024f3b48b6174b7e76eb",
+  "patches/yunsuan/0001-add-eight-element-dot-unit.patch": "fde3efb90e5827c195240f9b77706174951b495571d70ddbaaf89f992c0811d9"
+}

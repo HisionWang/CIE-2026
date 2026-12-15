@@ -1,0 +1,94 @@
+{
+  "schema": 2,
+  "suite": "all",
+  "architecture": "pipe",
+  "emulator": "/nfs/home/wanghao/myWork/CIE-2026/.build/chip/pipe/xs-env/XiangShan/build/verilator-compile/emu",
+  "reference": "/nfs/home/wanghao/myWork/CIE-2026/.build/chip/pipe/xs-env/NEMU/build/riscv64-nemu-interpreter-so",
+  "build": {
+    "nemu": {
+      "source": "70a0f5444056caf68c96f63f64634f85ce8a3fbd93535680061f18da72b6b44f",
+      "files": {
+        "riscv64-nemu-interpreter-so": "8df8e588c94ec128a2cd65f72a01d689246f4a8dca88248899dceeac0428be4f"
+      }
+    },
+    "apps": {
+      "source": "b37005be0f140092881a543eff06a68f1a853f030f0ed7472fa516d31b1a6a54",
+      "files": {
+        "boot.bin": "fea548655a8b6eecacace83e2f4380a18b8aa83bce964c8aae4cffbe2f5a9724",
+        "hello.bin": "aeb0460d355b6425f85e9da355fb60da62ecd5702f899b0eded96f8d2fa45578",
+        "hello.elf": "3a4e22c4ff7e9bdf41e77c0ae8dbe2fc1985f273a0bbd649ca4cf0f18dc33427",
+        "hello.txt": "7c0678efaeb7c129de1a44eba8559b35986e3ab766242178e63a239169c3fd4f",
+        "existing.bin": "c988b608cb20fb66d7c758ea1464310c36f64428a8f3c28d343789daad1b2d35",
+        "existing.elf": "53e7c46a88680df608d99a4f0b6441749581267f8ca225cf54ea511fde39bc6f",
+        "existing.txt": "cee161dbf44060683bb9acc9804569c16cdc0f4897d451b8f887a5ee973f8080",
+        "regression.bin": "32af26876434f28cb23f8847b68bf214c3b07084e7c9154e839b895729693d20",
+        "regression.elf": "93ed3fabfdba8db4cf836d3b5c2eca6c33f3a7ca8a6efdec81cc75236995aa11",
+        "regression.txt": "705deb5411afb16bd611b24633126fa07272e1697dce47ce44598451960a78bc",
+        "latency.bin": "79aa054094fc9fcad7858394cfb22c62b3c8f44adbc08637d405cf6f1278b5a0",
+        "latency.elf": "79f7eca484a8785fdbcb3bdc84f6c2f99bf4b0bf784a56fe9ab6036475863d5a",
+        "latency.txt": "00a0fc5ad2f99f66a731ad149276d8ce69e7075d3de43018de13b8b631550abb",
+        "contract.bin": "c5035eefab9a20a67d1d4f329673de6ee8f4af499e417d2246c6b84a69ac01ad",
+        "contract.elf": "9e13165659daaea962401c55c04930bfa2595aa70180aa774613cd2f70a6d311",
+        "contract.txt": "389784ab189bfc5ccec2d74e40621c01af06d6dd0e0f60cc2a848a4fe9e56629",
+        "throughput.bin": "a345c39d97f742caa6b341be0dfdd3021d1ca6009597d68174eeca852842d180",
+        "throughput.elf": "fe2fdac15a325923b7e378a54768febb4638e9129965bbd407662ede619b0d79",
+        "throughput.txt": "63b9e00dab30dd6c6e0c3b8318a56fbed6db46b1be3d793c32d85ce825736d8c",
+        "gemv.bin": "4a355412cb8f2d7f4494ac423d8874db6c94a71d7fd66272f3f867a17e29ad51",
+        "gemv.elf": "38f97145248446e796bfdedd464161b0dcfb137d509a14e875aa0fa5d78a8943",
+        "gemv.txt": "73a898da607b53953d39442f77ec0b83231a2db733f43bb91c98224601f93afe",
+        "sweep.bin": "543820f08ea4dc0cd2ccbca286c3a2821ac33c043bf397d275f5117259272f13",
+        "sweep.elf": "843370f6f51e5cc54c6eecc2d855f64cc45afe55429fe8011e696ba944e94681",
+        "sweep.txt": "f0346d2d61454d8138ff5a25ac698334e49bec7e5d8f076fc65ba9b3dac8246b",
+        "hazards.bin": "f2089b800ef002b4dd789d7c96620e5989bb0d0d1da5ef7c83c6c01b72c546ad",
+        "hazards.elf": "f0a942366a8dbf062bd62d1632b9291a08d927567b91d5386dd8ed549e7ea348",
+        "hazards.txt": "73fc0574c3183bd0dcf8ee3570db2023000963ddd489cc650803ddf95153b02e",
+        "extended.bin": "1c520c9d94d38231ed155f0cfa2529992119c30d2779e71a0a875d541e5d91ea",
+        "extended.elf": "4b8cd8c0e5ced0b04dfbe3538622d47fe394971365128ffa5750ae755abd404c",
+        "extended.txt": "d38920a7af8135773f8738529767341abf841d30ff3861974d852aca0fc3bf47",
+        "redirect.bin": "7dfc6a5f9007c9c4b35622ed1e5e345eca52580e9268395db66c2159019f4412",
+        "redirect.elf": "a879c6de2b268a5c89aad6d09d58ff095b83f366b4040f893587f1cdc1c2a256",
+        "redirect.txt": "e954a33492a990eabd245d2179a9f7afe5456cef551b037b6c2e040207fe31fa"
+      }
+    },
+    "emu": {
+      "architecture": "pipe",
+      "wakeup": "1",
+      "config": "MinimalConfig",
+      "num_cores": 1,
+      "trace": "0",
+      "dramsim3": 0,
+      "source": "e9a514d3693e29a3cef6e0020f28020084f1be4eb10194119402a6876ce3da4b",
+      "rtl": {
+        "VIAluFix": "8dd458cb5aa2cdcff56afe76f78044eabd4a71670cc25eadb2d3d4c2497c46f1",
+        "VIMacU": "f37eb298a7c3f5e0340ee402a66586c5fa485d945f9360cf47b444bd332e617e",
+        "VDotFold": "a6cfaa7a51466aafbce44beee726cefd9d73917287edf4031c9c52e61cb59249",
+        "BypassNetwork": "7a7925cdba698cfa70f9fe7a1fcb242819793f1195aa0c608f9bf1492e0c5554",
+        "Scheduler_2": "47f4444b7330a9f8e89694b9c77618352dbdee41944184f475d731eb0354a5f1",
+        "VDot64b": "6fb563da388d30b27740cd6648878aa8e84801cfc59cede4de50759d5712c9ac"
+      },
+      "files": {
+        "emu": "5d591fb825489f8292776ee943d5de21f75810a9005f9c7d2a2709fe2cf1792b"
+      }
+    }
+  },
+  "tests": {
+    "tests/test_nemu.py": "8913c27d813dbb4454dd258cef52083c5ae920c9fe49492a0b7c34b5096f42c0",
+    "tests/test_gemv.py": "9a45b7ea09be968b553e0f92876b978857e708138752440a6cadf4c90b357f1a",
+    "scripts/workloads.py": "a549cb1a65f83b0a48a1f47f1b3e1a5878969812f70c94a58248eb791e30c360"
+  },
+  "logs": {
+    "nemu_unit.log": "a85596a82c3f078ba4b6142a6427738e3788d56877dea5a007646f08fff2efa8",
+    "nemu_gemv.log": "eec61081395eac778b0acf3272908035386a965b34964162912684ccaccb0452",
+    "hello.log": "b4666870bf88b041912add7343a1479a4b7ba920965883cf9cf79315e3572f90",
+    "existing_five_cases.log": "3727e2eb8f226dce0b0d96169dd42c9509fae07458141665c724d5f91842069e",
+    "stage3_regression.log": "12ff7e9d7cfb65b07e4f6ddab333c6714918224233677d3818de0de8969b9ea4",
+    "latency_serialized.log": "10bbcfac8d273665fab7b5c776de0316144097743ed8018468eee8caa25347f5",
+    "contract.log": "8884fcb9902f365334e2d5373a4cec988f6a92a828c8bc6006bd047f30a69c8a",
+    "throughput.log": "ebc287fac82a1aab44fa4007c42f24201b91d0e1f9df5044bb84431465830dc5",
+    "gemv.log": "20218de104e3f6c42a4f346dd09def8ae6ec875cfd888bd60c02190ad10841f4",
+    "sweep.log": "4cdefcb7183f1a38fcd4f1cdc162a0e4676c7c82f7493b9b38e5f99e4c22befb",
+    "hazards.log": "00b78cdf9716273f7eb2b25ee6ebaf6a198055b52a632e6a97b7a9dc2d8e1631",
+    "extended.log": "ef69a56b3ff108a9cccf31ae468dae6d4de4df5a8fda9fe5adf1f68793817a09",
+    "redirect.log": "d9ded1c8569b1e36ca412aa07a52238885b3ff9f7b8149f407ccef3aa88db63c"
+  }
+}

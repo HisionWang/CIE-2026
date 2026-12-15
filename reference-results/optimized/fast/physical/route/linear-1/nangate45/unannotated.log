@@ -1,0 +1,29 @@
+Found 27 unannotated drivers.
+ VDD
+ VSS
+ reset
+ _10113_/QN
+ _10114_/QN
+ _10115_/QN
+ _10116_/QN
+ _10117_/QN
+ _10118_/QN
+ _10119_/QN
+ _10120_/QN
+ _10121_/QN
+ _10122_/QN
+ _10123_/QN
+ _10124_/QN
+ _10125_/QN
+ _10126_/QN
+ _10127_/QN
+ _10128_/QN
+ _10129_/QN
+ _10130_/QN
+ _10131_/QN
+ _10132_/QN
+ _10133_/QN
+ _10134_/QN
+ _10135_/QN
+ clkload0/ZN
+Found 0 partially unannotated drivers.

@@ -1,0 +1,27 @@
+{
+  "schema": 1,
+  "architecture": "shared",
+  "source": "e9a514d3693e29a3cef6e0020f28020084f1be4eb10194119402a6876ce3da4b",
+  "yosys": "Yosys 0.33 (git sha1 2584903a060)",
+  "checker": "606061f34bf8447e7aa17ea68db7a7ef04ac6a9f23a3ae5051955288d8fed574",
+  "proofs": {
+    "VDotFold": {
+      "rtl": "a6cfaa7a51466aafbce44beee726cefd9d73917287edf4031c9c52e61cb59249",
+      "graph": "b1e6e8209b682158cae871d6a51ac8bbe94a35d75575aeaa23ae7c076e277860",
+      "result": {
+        "data_inputs": 288,
+        "width": 35,
+        "pipeline": 0,
+        "intermediate_bits": 0,
+        "monomials": {
+          "idle": 0,
+          "dot": 128,
+          "acc": 288,
+          "wide": 256
+        },
+        "remainder": 0,
+        "prefix": true
+      }
+    }
+  }
+}

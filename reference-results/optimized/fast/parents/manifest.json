@@ -1,0 +1,118 @@
+{
+  "architecture": "fast",
+  "source": "e9a514d3693e29a3cef6e0020f28020084f1be4eb10194119402a6876ce3da4b",
+  "driver": "25369810c6fdb8b25380cd642ee1c6b6a7040809167add7ed0624685338ba72d",
+  "parents": {
+    "ExeUnit_13": {
+      "modules": {
+        "ExeUnit_13": "ffab49830f37339f52349940828ff491f7a9a03846d322bfe2030588e132e727",
+        "VFMA": "270b8add78c8a79d196259049bcad99c2ce572f1d96b059cb29cf538ba5dc3eb",
+        "VectorFloatFMA": "e5dd5a23b9b4cad4ac466202cb5f1581137b72a1be679e4eb06f50c4b9fddd36",
+        "BoothEncoderF64F32F16_3": "bbc65c7afe89e354966f4c66f522039f802762ff5467a8e31bcabe0d170f8256",
+        "CSA_Nto2With3to2MainPipeline": "fc10bc925b86db4d1ec39378ad02670d76970ed321c3e9f89cb7b0063b98e77d",
+        "CSA3to2": "06430d4dc1721c9c4c8974540d6546b0080e9d5934f21b687b4a964deecb9162",
+        "CSA4to2": "2ebc194f17859f5dd933030046de941e6a37919325f2e840168fa4306f08bee9",
+        "VecDataSplitModule": "f757b9ef5de4a94c2f4f7798d59487540674fb156a163af32db91a909a0247a6",
+        "Mgu": "cd54eeeed6220215c40493877ebe52efc04c3f9785f702cf646aa8789fdbf10c",
+        "ByteMaskTailGen": "effbf95047e8c37d4f1533e5920e5f518574015e5c2c9df9186be5116209a506",
+        "UIntToContLow1s": "1196c703297a97a4a1888870be786b96439b7221d0fe7ab8a015169ab7e0bb49",
+        "UIntToContLow0s": "fc473dde42be7e2c0d114d7727c54e7414b753eca85f70de0ccf5de864f42e97",
+        "MaskExtractor": "8085f1d0ce0e90fd783e62e4663dbcd84ce2b8d28ab1628d5f18927b4c5e7adf",
+        "VIAluFix": "761b0ea54af7d44a9d877fac84be5d4707d12da4ba9ab41f2c32f7e38198ff83",
+        "VIAluSrcTypeModule": "48934819220a30ed89f48b34207167eb9f07192b41796f97c83e8a4aac3546c8",
+        "VIntFixpAlu64b": "0b01238c1d40fc0b0a9c42db4f79971fd7567b1aba43956a41ed7f17ec03d03b",
+        "VIntAdder64b": "31407abe8bc08be3ea242035a73ea23fad25c02b844b5c75e67734acafc6f50d",
+        "VIntMisc64b": "73d52cce376b554f1929cc5f1c972525289d50e4c875563723d405650c087804",
+        "CLZ_7": "b21bf1dd711de9d6af4d27d9d4326c5bd1cd0f1533dacb3fec376a3ba18288d8",
+        "CLZ_9": "3c93721a64a74249d4e1c28cd9fa358d97ceeefe3abed6e749b8d77885442559",
+        "CLZ_6": "ab095493c436051952c4488367d5a749cbef0760a0bd673063fd5fa660c870dc",
+        "CLZ_11": "98878e2e1c025226f43935056abd7a9b985d4ce20ed32519018b39bbeaf88417",
+        "VFixPoint64b": "3918da8b45fe7f9483684ee58b9afb5a051e3b59f22c7bffdb1d69af3d08c912",
+        "Adder_chain_rnd": "61d8c8dde83749f724bbd7839b7a4844021ecd3bbfe2e92a9d11a27b84eef1f4",
+        "Mgtu": "6be31ed4c0ecd41b493272f96eedb84470a07e25ab5011fe87f719768535d5e0",
+        "VDot64b": "c7a5c666f97b3e8def0a28487446dd88b3ab4e17f6c3b65a024455c401ec8152",
+        "VIMacU": "557b9e5c1a2804cae80ee48c60b2a222f52ffc096b5924d6501c545674966972",
+        "VIMacSrcTypeModule": "a01995c786140816124f63cecdc4cc39202ea95141547182c65c6d63285ee268",
+        "VIMac64b": "cbec2fb83da03ecae3e80292317c1c7e2104842b170374e0edafe8d24cf5fba1",
+        "VDotFold": "a6cfaa7a51466aafbce44beee726cefd9d73917287edf4031c9c52e61cb59249",
+        "VPPU": "1054b07fb306b900c89e7bccaf3ad0a0a75b69cd1a96e3cf138bb1f5640a2327",
+        "VPermSrcTypeModule": "d8c74a47f293d6de5c76b20895e41fdf480f8f62a7004766523bb9bfc26763f4",
+        "Permutation": "07c5d60eac0861baa1862c4e0418a61d7c437069ed1375a64fea311422e323a3",
+        "slideupVs2VdTable": "53e5b36c60a3416ac92aa699e8cc4ac7620e03d4609e4a2fee9e86a958068b98",
+        "slidednVs2VdTable": "061a4c5247dd2012ed56027aff3426506aa862ef4505557534fa87bcc74a8f49",
+        "ClockGate": "3a59c31230b388514521e3cb8c7e8140ada1b56ebbb0bb0dadf7962d6624dbc1",
+        "Dispatcher_13": "72371cf95d9bfbfcc4aeebf4a5a779bb6678e4aaad35324843b1a9832c527b4f"
+      },
+      "vcd": "f8eca811376a77992bdd1e658490a59e1805198bbbc5f9f455614f0523800164",
+      "events": "f64c03c9cf0f63753dd9a99cc800d5100ee05573a729ea4f1f6a03eba6a171dc",
+      "summary": {
+        "counts": {
+          "issued": 6085,
+          "checked": 4351,
+          "mask_dest": 147,
+          "killed_stage1": 428,
+          "redirects": 1627,
+          "killed_at_issue": 1048,
+          "faults": 258
+        },
+        "checked_by_op": {
+          "0x060": 837,
+          "0x0e7": 681,
+          "0x072": 770,
+          "0x167": 704,
+          "0x061": 778,
+          "0x078": 267,
+          "0x040": 314
+        }
+      }
+    },
+    "ExeUnit_15": {
+      "modules": {
+        "ExeUnit_15": "cee5081cbe277b671f843e495d813943796bc0f0e98de068f0d216ddb12eee4b",
+        "VFMA": "270b8add78c8a79d196259049bcad99c2ce572f1d96b059cb29cf538ba5dc3eb",
+        "VectorFloatFMA": "e5dd5a23b9b4cad4ac466202cb5f1581137b72a1be679e4eb06f50c4b9fddd36",
+        "BoothEncoderF64F32F16_3": "bbc65c7afe89e354966f4c66f522039f802762ff5467a8e31bcabe0d170f8256",
+        "CSA_Nto2With3to2MainPipeline": "fc10bc925b86db4d1ec39378ad02670d76970ed321c3e9f89cb7b0063b98e77d",
+        "CSA3to2": "06430d4dc1721c9c4c8974540d6546b0080e9d5934f21b687b4a964deecb9162",
+        "CSA4to2": "2ebc194f17859f5dd933030046de941e6a37919325f2e840168fa4306f08bee9",
+        "VecDataSplitModule": "f757b9ef5de4a94c2f4f7798d59487540674fb156a163af32db91a909a0247a6",
+        "Mgu": "cd54eeeed6220215c40493877ebe52efc04c3f9785f702cf646aa8789fdbf10c",
+        "ByteMaskTailGen": "effbf95047e8c37d4f1533e5920e5f518574015e5c2c9df9186be5116209a506",
+        "UIntToContLow1s": "1196c703297a97a4a1888870be786b96439b7221d0fe7ab8a015169ab7e0bb49",
+        "UIntToContLow0s": "fc473dde42be7e2c0d114d7727c54e7414b753eca85f70de0ccf5de864f42e97",
+        "MaskExtractor": "8085f1d0ce0e90fd783e62e4663dbcd84ce2b8d28ab1628d5f18927b4c5e7adf",
+        "VIAluFix": "761b0ea54af7d44a9d877fac84be5d4707d12da4ba9ab41f2c32f7e38198ff83",
+        "VIAluSrcTypeModule": "48934819220a30ed89f48b34207167eb9f07192b41796f97c83e8a4aac3546c8",
+        "VIntFixpAlu64b": "0b01238c1d40fc0b0a9c42db4f79971fd7567b1aba43956a41ed7f17ec03d03b",
+        "VIntAdder64b": "31407abe8bc08be3ea242035a73ea23fad25c02b844b5c75e67734acafc6f50d",
+        "VIntMisc64b": "73d52cce376b554f1929cc5f1c972525289d50e4c875563723d405650c087804",
+        "CLZ_7": "b21bf1dd711de9d6af4d27d9d4326c5bd1cd0f1533dacb3fec376a3ba18288d8",
+        "CLZ_9": "3c93721a64a74249d4e1c28cd9fa358d97ceeefe3abed6e749b8d77885442559",
+        "CLZ_6": "ab095493c436051952c4488367d5a749cbef0760a0bd673063fd5fa660c870dc",
+        "CLZ_11": "98878e2e1c025226f43935056abd7a9b985d4ce20ed32519018b39bbeaf88417",
+        "VFixPoint64b": "3918da8b45fe7f9483684ee58b9afb5a051e3b59f22c7bffdb1d69af3d08c912",
+        "Adder_chain_rnd": "61d8c8dde83749f724bbd7839b7a4844021ecd3bbfe2e92a9d11a27b84eef1f4",
+        "Mgtu": "6be31ed4c0ecd41b493272f96eedb84470a07e25ab5011fe87f719768535d5e0",
+        "VDot64b": "c7a5c666f97b3e8def0a28487446dd88b3ab4e17f6c3b65a024455c401ec8152",
+        "ClockGate": "3a59c31230b388514521e3cb8c7e8140ada1b56ebbb0bb0dadf7962d6624dbc1",
+        "Dispatcher_15": "d5b1cccbd661a2a54f04a839fef093322c127f13dfe443f2551ae69056a22ee2"
+      },
+      "vcd": "3fdb94f4adb73f4f2e2d1483603c89ef917dab00aeadb0c0c9654ee295972200",
+      "events": "8b35009bad669e1714832252e52b24370096859c9ea5f16c595500c3a80fe813",
+      "summary": {
+        "counts": {
+          "issued": 7520,
+          "checked": 5855,
+          "mask_dest": 193,
+          "redirects": 1622,
+          "faults": 459,
+          "killed_at_issue": 1206
+        },
+        "checked_by_op": {
+          "0x040": 3219,
+          "0x078": 2636
+        }
+      }
+    }
+  }
+}

@@ -1,0 +1,48 @@
+emu compiled at Dec 15 2026, 15:49:38
+[INFO] init for constantin: loaded from init.
+Using simulated 32768B flash
+use /nfs/home/wanghao/myWork/CIE-2026/.build/chip/pipe/meta/boot.bin as flash bin
+Core  0's Commit SHA is: abd0f867a8, dirty: 1
+Using simulated 128MB RAM
+The image is /nfs/home/wanghao/myWork/CIE-2026/.build/chip/pipe/meta/images/latency.bin
+The reference model is /nfs/home/wanghao/myWork/CIE-2026/.build/chip/pipe/xs-env/NEMU/build/riscv64-nemu-interpreter-so
+The first instruction of core 0 has commited. Difftest enabled. 
+[1;34m[src/monitor/image_loader.c:205,load_img] Loading flash image: /nfs/home/wanghao/myWork/CIE-2026/.build/chip/pipe/meta/boot.bin
+[0m
+[1;34m[src/monitor/image_loader.c:250,load_img] Read 16 bytes from file /nfs/home/wanghao/myWork/CIE-2026/.build/chip/pipe/meta/boot.bin to 0x0xf0000000[0m
+LATENCY_CSV sample,n,base_cycles,custom_cycles,base_instret,custom_instret,base_result,custom_result,expected
+OVH,0,65,4
+LAT,0,16,352,124,74,26,36,36,36
+LAT,0,64,1168,268,278,86,36,36,36
+LAT,0,256,4432,844,1094,326,36,36,36
+OVH,1,65,4
+LAT,1,16,352,124,74,26,36,36,36
+LAT,1,64,1168,268,278,86,36,36,36
+LAT,1,256,4432,844,1094,326,36,36,36
+OVH,2,65,4
+LAT,2,16,352,124,74,26,36,36,36
+LAT,2,64,1168,268,278,86,36,36,36
+LAT,2,256,4432,844,1094,326,36,36,36
+OVH,3,65,4
+LAT,3,16,352,124,74,26,36,36,36
+LAT,3,64,1168,268,278,86,36,36,36
+LAT,3,256,4432,844,1094,326,36,36,36
+OVH,4,65,4
+LAT,4,16,352,124,74,26,36,36,36
+LAT,4,64,1168,268,278,86,36,36,36
+LAT,4,256,4432,844,1094,326,36,36,36
+OVH,5,65,4
+LAT,5,16,352,124,74,26,36,36,36
+LAT,5,64,1168,268,278,86,36,36,36
+LAT,5,256,4432,844,1094,326,36,36,36
+OVH,6,65,4
+LAT,6,16,352,124,74,26,36,36,36
+LAT,6,64,1168,268,278,86,36,36,36
+LAT,6,256,4432,844,1094,326,36,36,36
+LATENCY_CHECK FAIL=0
+STAGE3 PASS
+Core 0: [32mHIT GOOD TRAP at pc = 0x80000616
+[0m[35mCore-0 instrCnt = 303407, cycleCnt = 315097, IPC = 0.962900
+[0m[34mSeed=0 Guest cycle spent: 315103 (this will be different from cycleCnt if emu loads a snapshot)
+[0m[34mHost time spent: 1713315ms
+[0m

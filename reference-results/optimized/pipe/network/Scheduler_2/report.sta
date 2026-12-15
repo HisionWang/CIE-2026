@@ -1,0 +1,439 @@
+Failed to load tclreadline.tcl
+OpenSTA 2.6.0 aa598a2f14 Copyright (c) 2024, Parallax Software, Inc.
+License GPLv3: GNU GPL version 3 <http://gnu.org/licenses/gpl.html>
+
+This is free software, and you are free to change and redistribute it
+under certain conditions; type `show_copying' for details. 
+This program comes with ABSOLUTELY NO WARRANTY; for details type `show_warranty'.
+VDOT_CHECK_BEGIN
+Warning: There are 230 unconstrained endpoints.
+  io_perf_0_value[3]
+  io_perf_0_value[4]
+  io_perf_0_value[5]
+  io_perf_1_value[1]
+  io_perf_1_value[2]
+  io_perf_1_value[3]
+  io_perf_1_value[4]
+  io_perf_1_value[5]
+  io_perf_2_value[1]
+  io_perf_2_value[2]
+  io_perf_2_value[3]
+  io_perf_2_value[4]
+  io_perf_2_value[5]
+  io_perf_3_value[1]
+  io_perf_3_value[2]
+  io_perf_3_value[3]
+  io_perf_3_value[4]
+  io_perf_3_value[5]
+  io_toDataPathAfterDelay_0_0_bits_common_fuType[0]
+  io_toDataPathAfterDelay_0_0_bits_common_fuType[10]
+  io_toDataPathAfterDelay_0_0_bits_common_fuType[11]
+  io_toDataPathAfterDelay_0_0_bits_common_fuType[12]
+  io_toDataPathAfterDelay_0_0_bits_common_fuType[13]
+  io_toDataPathAfterDelay_0_0_bits_common_fuType[14]
+  io_toDataPathAfterDelay_0_0_bits_common_fuType[15]
+  io_toDataPathAfterDelay_0_0_bits_common_fuType[16]
+  io_toDataPathAfterDelay_0_0_bits_common_fuType[17]
+  io_toDataPathAfterDelay_0_0_bits_common_fuType[1]
+  io_toDataPathAfterDelay_0_0_bits_common_fuType[22]
+  io_toDataPathAfterDelay_0_0_bits_common_fuType[23]
+  io_toDataPathAfterDelay_0_0_bits_common_fuType[26]
+  io_toDataPathAfterDelay_0_0_bits_common_fuType[28]
+  io_toDataPathAfterDelay_0_0_bits_common_fuType[29]
+  io_toDataPathAfterDelay_0_0_bits_common_fuType[2]
+  io_toDataPathAfterDelay_0_0_bits_common_fuType[31]
+  io_toDataPathAfterDelay_0_0_bits_common_fuType[32]
+  io_toDataPathAfterDelay_0_0_bits_common_fuType[33]
+  io_toDataPathAfterDelay_0_0_bits_common_fuType[34]
+  io_toDataPathAfterDelay_0_0_bits_common_fuType[3]
+  io_toDataPathAfterDelay_0_0_bits_common_fuType[4]
+  io_toDataPathAfterDelay_0_0_bits_common_fuType[5]
+  io_toDataPathAfterDelay_0_0_bits_common_fuType[6]
+  io_toDataPathAfterDelay_0_0_bits_common_fuType[7]
+  io_toDataPathAfterDelay_0_0_bits_common_fuType[8]
+  io_toDataPathAfterDelay_0_0_bits_common_fuType[9]
+  io_toDataPathAfterDelay_0_1_bits_common_fuType[0]
+  io_toDataPathAfterDelay_0_1_bits_common_fuType[10]
+  io_toDataPathAfterDelay_0_1_bits_common_fuType[11]
+  io_toDataPathAfterDelay_0_1_bits_common_fuType[12]
+  io_toDataPathAfterDelay_0_1_bits_common_fuType[13]
+  io_toDataPathAfterDelay_0_1_bits_common_fuType[14]
+  io_toDataPathAfterDelay_0_1_bits_common_fuType[15]
+  io_toDataPathAfterDelay_0_1_bits_common_fuType[16]
+  io_toDataPathAfterDelay_0_1_bits_common_fuType[17]
+  io_toDataPathAfterDelay_0_1_bits_common_fuType[1]
+  io_toDataPathAfterDelay_0_1_bits_common_fuType[22]
+  io_toDataPathAfterDelay_0_1_bits_common_fuType[23]
+  io_toDataPathAfterDelay_0_1_bits_common_fuType[26]
+  io_toDataPathAfterDelay_0_1_bits_common_fuType[28]
+  io_toDataPathAfterDelay_0_1_bits_common_fuType[29]
+  io_toDataPathAfterDelay_0_1_bits_common_fuType[2]
+  io_toDataPathAfterDelay_0_1_bits_common_fuType[31]
+  io_toDataPathAfterDelay_0_1_bits_common_fuType[32]
+  io_toDataPathAfterDelay_0_1_bits_common_fuType[33]
+  io_toDataPathAfterDelay_0_1_bits_common_fuType[34]
+  io_toDataPathAfterDelay_0_1_bits_common_fuType[3]
+  io_toDataPathAfterDelay_0_1_bits_common_fuType[4]
+  io_toDataPathAfterDelay_0_1_bits_common_fuType[5]
+  io_toDataPathAfterDelay_0_1_bits_common_fuType[6]
+  io_toDataPathAfterDelay_0_1_bits_common_fuType[7]
+  io_toDataPathAfterDelay_0_1_bits_common_fuType[8]
+  io_toDataPathAfterDelay_0_1_bits_common_fuType[9]
+  io_toDataPathAfterDelay_0_1_bits_common_imm[15]
+  io_toDataPathAfterDelay_0_1_bits_common_imm[16]
+  io_toDataPathAfterDelay_0_1_bits_common_imm[17]
+  io_toDataPathAfterDelay_0_1_bits_common_imm[18]
+  io_toDataPathAfterDelay_0_1_bits_common_imm[19]
+  io_toDataPathAfterDelay_0_1_bits_common_imm[20]
+  io_toDataPathAfterDelay_0_1_bits_common_imm[21]
+  io_toDataPathAfterDelay_0_1_bits_common_imm[22]
+  io_toDataPathAfterDelay_0_1_bits_common_imm[23]
+  io_toDataPathAfterDelay_0_1_bits_common_imm[24]
+  io_toDataPathAfterDelay_0_1_bits_common_imm[25]
+  io_toDataPathAfterDelay_0_1_bits_common_imm[26]
+  io_toDataPathAfterDelay_0_1_bits_common_imm[27]
+  io_toDataPathAfterDelay_0_1_bits_common_imm[28]
+  io_toDataPathAfterDelay_0_1_bits_common_imm[29]
+  io_toDataPathAfterDelay_0_1_bits_common_imm[30]
+  io_toDataPathAfterDelay_0_1_bits_common_imm[31]
+  io_toDataPathAfterDelay_0_1_bits_common_imm[32]
+  io_toDataPathAfterDelay_0_1_bits_common_imm[33]
+  io_toDataPathAfterDelay_0_1_bits_common_imm[34]
+  io_toDataPathAfterDelay_0_1_bits_common_imm[35]
+  io_toDataPathAfterDelay_0_1_bits_common_imm[36]
+  io_toDataPathAfterDelay_0_1_bits_common_imm[37]
+  io_toDataPathAfterDelay_0_1_bits_common_imm[38]
+  io_toDataPathAfterDelay_0_1_bits_common_imm[39]
+  io_toDataPathAfterDelay_0_1_bits_common_imm[40]
+  io_toDataPathAfterDelay_0_1_bits_common_imm[41]
+  io_toDataPathAfterDelay_0_1_bits_common_imm[42]
+  io_toDataPathAfterDelay_0_1_bits_common_imm[43]
+  io_toDataPathAfterDelay_0_1_bits_common_imm[44]
+  io_toDataPathAfterDelay_0_1_bits_common_imm[45]
+  io_toDataPathAfterDelay_0_1_bits_common_imm[46]
+  io_toDataPathAfterDelay_0_1_bits_common_imm[47]
+  io_toDataPathAfterDelay_0_1_bits_common_imm[48]
+  io_toDataPathAfterDelay_0_1_bits_common_imm[49]
+  io_toDataPathAfterDelay_0_1_bits_common_imm[50]
+  io_toDataPathAfterDelay_0_1_bits_common_imm[51]
+  io_toDataPathAfterDelay_0_1_bits_common_imm[52]
+  io_toDataPathAfterDelay_0_1_bits_common_imm[53]
+  io_toDataPathAfterDelay_0_1_bits_common_imm[54]
+  io_toDataPathAfterDelay_0_1_bits_common_imm[55]
+  io_toDataPathAfterDelay_0_1_bits_common_imm[56]
+  io_toDataPathAfterDelay_0_1_bits_common_imm[57]
+  io_toDataPathAfterDelay_0_1_bits_common_imm[58]
+  io_toDataPathAfterDelay_0_1_bits_common_imm[59]
+  io_toDataPathAfterDelay_0_1_bits_common_imm[60]
+  io_toDataPathAfterDelay_0_1_bits_common_imm[61]
+  io_toDataPathAfterDelay_0_1_bits_common_imm[62]
+  io_toDataPathAfterDelay_0_1_bits_common_imm[63]
+  io_toDataPathAfterDelay_1_0_bits_common_fuType[0]
+  io_toDataPathAfterDelay_1_0_bits_common_fuType[10]
+  io_toDataPathAfterDelay_1_0_bits_common_fuType[11]
+  io_toDataPathAfterDelay_1_0_bits_common_fuType[12]
+  io_toDataPathAfterDelay_1_0_bits_common_fuType[13]
+  io_toDataPathAfterDelay_1_0_bits_common_fuType[14]
+  io_toDataPathAfterDelay_1_0_bits_common_fuType[15]
+  io_toDataPathAfterDelay_1_0_bits_common_fuType[16]
+  io_toDataPathAfterDelay_1_0_bits_common_fuType[17]
+  io_toDataPathAfterDelay_1_0_bits_common_fuType[18]
+  io_toDataPathAfterDelay_1_0_bits_common_fuType[1]
+  io_toDataPathAfterDelay_1_0_bits_common_fuType[20]
+  io_toDataPathAfterDelay_1_0_bits_common_fuType[21]
+  io_toDataPathAfterDelay_1_0_bits_common_fuType[22]
+  io_toDataPathAfterDelay_1_0_bits_common_fuType[23]
+  io_toDataPathAfterDelay_1_0_bits_common_fuType[26]
+  io_toDataPathAfterDelay_1_0_bits_common_fuType[27]
+  io_toDataPathAfterDelay_1_0_bits_common_fuType[28]
+  io_toDataPathAfterDelay_1_0_bits_common_fuType[29]
+  io_toDataPathAfterDelay_1_0_bits_common_fuType[2]
+  io_toDataPathAfterDelay_1_0_bits_common_fuType[30]
+  io_toDataPathAfterDelay_1_0_bits_common_fuType[31]
+  io_toDataPathAfterDelay_1_0_bits_common_fuType[32]
+  io_toDataPathAfterDelay_1_0_bits_common_fuType[33]
+  io_toDataPathAfterDelay_1_0_bits_common_fuType[34]
+  io_toDataPathAfterDelay_1_0_bits_common_fuType[3]
+  io_toDataPathAfterDelay_1_0_bits_common_fuType[4]
+  io_toDataPathAfterDelay_1_0_bits_common_fuType[5]
+  io_toDataPathAfterDelay_1_0_bits_common_fuType[6]
+  io_toDataPathAfterDelay_1_0_bits_common_fuType[7]
+  io_toDataPathAfterDelay_1_0_bits_common_fuType[8]
+  io_toDataPathAfterDelay_1_0_bits_common_fuType[9]
+  io_toDataPathAfterDelay_1_1_bits_common_fuType[0]
+  io_toDataPathAfterDelay_1_1_bits_common_fuType[10]
+  io_toDataPathAfterDelay_1_1_bits_common_fuType[11]
+  io_toDataPathAfterDelay_1_1_bits_common_fuType[12]
+  io_toDataPathAfterDelay_1_1_bits_common_fuType[13]
+  io_toDataPathAfterDelay_1_1_bits_common_fuType[14]
+  io_toDataPathAfterDelay_1_1_bits_common_fuType[15]
+  io_toDataPathAfterDelay_1_1_bits_common_fuType[16]
+  io_toDataPathAfterDelay_1_1_bits_common_fuType[17]
+  io_toDataPathAfterDelay_1_1_bits_common_fuType[18]
+  io_toDataPathAfterDelay_1_1_bits_common_fuType[1]
+  io_toDataPathAfterDelay_1_1_bits_common_fuType[20]
+  io_toDataPathAfterDelay_1_1_bits_common_fuType[21]
+  io_toDataPathAfterDelay_1_1_bits_common_fuType[22]
+  io_toDataPathAfterDelay_1_1_bits_common_fuType[23]
+  io_toDataPathAfterDelay_1_1_bits_common_fuType[26]
+  io_toDataPathAfterDelay_1_1_bits_common_fuType[27]
+  io_toDataPathAfterDelay_1_1_bits_common_fuType[28]
+  io_toDataPathAfterDelay_1_1_bits_common_fuType[29]
+  io_toDataPathAfterDelay_1_1_bits_common_fuType[2]
+  io_toDataPathAfterDelay_1_1_bits_common_fuType[30]
+  io_toDataPathAfterDelay_1_1_bits_common_fuType[31]
+  io_toDataPathAfterDelay_1_1_bits_common_fuType[32]
+  io_toDataPathAfterDelay_1_1_bits_common_fuType[33]
+  io_toDataPathAfterDelay_1_1_bits_common_fuType[34]
+  io_toDataPathAfterDelay_1_1_bits_common_fuType[3]
+  io_toDataPathAfterDelay_1_1_bits_common_fuType[4]
+  io_toDataPathAfterDelay_1_1_bits_common_fuType[5]
+  io_toDataPathAfterDelay_1_1_bits_common_fuType[6]
+  io_toDataPathAfterDelay_1_1_bits_common_fuType[7]
+  io_toDataPathAfterDelay_1_1_bits_common_fuType[8]
+  io_toDataPathAfterDelay_1_1_bits_common_fuType[9]
+  io_toDataPathAfterDelay_2_0_bits_common_fuType[0]
+  io_toDataPathAfterDelay_2_0_bits_common_fuType[10]
+  io_toDataPathAfterDelay_2_0_bits_common_fuType[11]
+  io_toDataPathAfterDelay_2_0_bits_common_fuType[12]
+  io_toDataPathAfterDelay_2_0_bits_common_fuType[13]
+  io_toDataPathAfterDelay_2_0_bits_common_fuType[14]
+  io_toDataPathAfterDelay_2_0_bits_common_fuType[15]
+  io_toDataPathAfterDelay_2_0_bits_common_fuType[16]
+  io_toDataPathAfterDelay_2_0_bits_common_fuType[17]
+  io_toDataPathAfterDelay_2_0_bits_common_fuType[18]
+  io_toDataPathAfterDelay_2_0_bits_common_fuType[19]
+  io_toDataPathAfterDelay_2_0_bits_common_fuType[1]
+  io_toDataPathAfterDelay_2_0_bits_common_fuType[20]
+  io_toDataPathAfterDelay_2_0_bits_common_fuType[21]
+  io_toDataPathAfterDelay_2_0_bits_common_fuType[23]
+  io_toDataPathAfterDelay_2_0_bits_common_fuType[24]
+  io_toDataPathAfterDelay_2_0_bits_common_fuType[25]
+  io_toDataPathAfterDelay_2_0_bits_common_fuType[27]
+  io_toDataPathAfterDelay_2_0_bits_common_fuType[28]
+  io_toDataPathAfterDelay_2_0_bits_common_fuType[29]
+  io_toDataPathAfterDelay_2_0_bits_common_fuType[2]
+  io_toDataPathAfterDelay_2_0_bits_common_fuType[30]
+  io_toDataPathAfterDelay_2_0_bits_common_fuType[31]
+  io_toDataPathAfterDelay_2_0_bits_common_fuType[32]
+  io_toDataPathAfterDelay_2_0_bits_common_fuType[33]
+  io_toDataPathAfterDelay_2_0_bits_common_fuType[34]
+  io_toDataPathAfterDelay_2_0_bits_common_fuType[3]
+  io_toDataPathAfterDelay_2_0_bits_common_fuType[4]
+  io_toDataPathAfterDelay_2_0_bits_common_fuType[5]
+  io_toDataPathAfterDelay_2_0_bits_common_fuType[6]
+  io_toDataPathAfterDelay_2_0_bits_common_fuType[7]
+  io_toDataPathAfterDelay_2_0_bits_common_fuType[8]
+  io_toDataPathAfterDelay_2_0_bits_common_fuType[9]
+  io_wbFuBusyTable_0_0_v0WbBusyTable[4]
+  io_wbFuBusyTable_0_0_vfWbBusyTable[4]
+  io_wbFuBusyTable_0_1_fpWbBusyTable[2]
+  io_wbFuBusyTable_0_1_intWbBusyTable[4]
+  io_wbFuBusyTable_0_1_v0WbBusyTable[3]
+  io_wbFuBusyTable_0_1_vfWbBusyTable[3]
+  io_wbFuBusyTable_0_1_vlWbBusyTable[1]
+  io_wbFuBusyTable_1_0_v0WbBusyTable[4]
+  io_wbFuBusyTable_1_0_vfWbBusyTable[4]
+  io_wbFuBusyTable_1_1_fpWbBusyTable[2]
+  io_wbFuBusyTable_1_1_v0WbBusyTable[2]
+  io_wbFuBusyTable_1_1_vfWbBusyTable[2]
+VDOT_CHECK_END
+Startpoint: reset (input port clocked by core)
+Endpoint: _159620_ (recovery check against rising-edge clock core)
+Path Group: asynchronous
+Path Type: max
+
+Fanout         Cap        Slew       Delay        Time   Description
+---------------------------------------------------------------------------------------------
+                      0.000000    0.000000    0.000000   clock core (rise edge)
+                                  0.000000    0.000000   clock network delay (ideal)
+                                  0.100000    0.100000 v input external delay
+     1    0.875250    0.040000    0.000000    0.100000 v reset (in)
+                                                         reset (net)
+     9    7.877251    0.012289    0.051867    0.151867 v _091617_/Z (BUF_X1)
+                                                         _018324_ (net)
+    10   10.100721    0.013760    0.041407    0.193274 v _091618_/Z (BUF_X1)
+                                                         _018325_ (net)
+    10   15.493603    0.018982    0.049243    0.242517 v _091619_/Z (BUF_X1)
+                                                         _018326_ (net)
+     1    1.778528    0.009328    0.017318    0.259835 ^ _091620_/ZN (INV_X1)
+                                                         _001105_ (net)
+                      0.009328    0.000000    0.259835 ^ _159620_/RN (DFFR_X1)
+                                              0.259835   data arrival time
+
+                      0.000000    3.250000    3.250000   clock core (rise edge)
+                                  0.000000    3.250000   clock network delay (ideal)
+                                 -0.050000    3.200000   clock uncertainty
+                                  0.000000    3.200000   clock reconvergence pessimism
+                                              3.200000 ^ _159620_/CK (DFFR_X1)
+                                  0.053009    3.253009   library recovery time
+                                              3.253009   data required time
+---------------------------------------------------------------------------------------------
+                                              3.253009   data required time
+                                             -0.259835   data arrival time
+---------------------------------------------------------------------------------------------
+                                              2.993174   slack (MET)
+
+
+Startpoint: io_fromSchedulers_wakeupVec_0_bits_pdest[4]
+            (input port clocked by core)
+Endpoint: _164062_ (rising edge-triggered flip-flop clocked by core)
+Path Group: core
+Path Type: max
+
+Fanout         Cap        Slew       Delay        Time   Description
+---------------------------------------------------------------------------------------------
+                      0.000000    0.000000    0.000000   clock core (rise edge)
+                                  0.000000    0.000000   clock network delay (ideal)
+                                  0.100000    0.100000 v input external delay
+     4    4.362202    0.040000    0.000000    0.100000 v io_fromSchedulers_wakeupVec_0_bits_pdest[4] (in)
+                                                         io_fromSchedulers_wakeupVec_0_bits_pdest[4] (net)
+     2    2.753868    0.015619    0.027531    0.127531 ^ _087429_/ZN (INV_X1)
+                                                         _014274_ (net)
+    10   12.794479    0.017619    0.035467    0.162998 ^ _087430_/Z (BUF_X2)
+                                                         _014275_ (net)
+    10   15.232792    0.037531    0.058179    0.221176 ^ _087507_/Z (BUF_X1)
+                                                         _014352_ (net)
+    10   15.187290    0.037474    0.062015    0.283191 ^ _088979_/Z (BUF_X1)
+                                                         _015824_ (net)
+    10   15.664452    0.038561    0.063150    0.346342 ^ _112962_/Z (BUF_X1)
+                                                         _035849_ (net)
+     1    1.476803    0.019096    0.035738    0.382080 v _114352_/ZN (OAI221_X1)
+                                                         _037239_ (net)
+     1    1.650377    0.026423    0.048080    0.430160 ^ _114355_/ZN (NOR3_X1)
+                                                         _037242_ (net)
+     2    2.443479    0.015619    0.025835    0.455995 v _114356_/ZN (NAND3_X1)
+                                                         _037243_ (net)
+     9   12.854832    0.016857    0.051396    0.507390 v _114357_/ZN (AND2_X1)
+                                                         _037244_ (net)
+     2    3.374894    0.013402    0.024875    0.532265 ^ _114358_/ZN (NAND2_X1)
+                                                         _037245_ (net)
+     2    3.010453    0.020097    0.035527    0.567792 v _114391_/ZN (NAND4_X1)
+                                                         _037278_ (net)
+     2    3.479439    0.059370    0.087002    0.654794 ^ _114396_/ZN (NOR4_X1)
+                                                         _037283_ (net)
+    10   16.172276    0.021744    0.046139    0.700933 ^ _114744_/Z (BUF_X2)
+                                                         _037631_ (net)
+     1    0.792385    0.013163    0.019245    0.720178 v _114806_/ZN (OAI21_X1)
+                                                         _037693_ (net)
+     1    1.554231    0.008976    0.045954    0.766132 v _114808_/ZN (OR2_X1)
+                                                         _037695_ (net)
+     5    6.807809    0.091030    0.133548    0.899680 ^ _114809_/ZN (NOR4_X1)
+                                                         _037696_ (net)
+     1    0.866140    0.031910    0.033220    0.932900 v _114819_/ZN (AOI222_X1)
+                                                         _037706_ (net)
+     1    1.520309    0.006750    0.041277    0.974177 v _114858_/ZN (AND3_X1)
+                                                         _037745_ (net)
+     3    2.807695    0.029730    0.050192    1.024369 ^ _114859_/ZN (AOI22_X1)
+                                                         _037746_ (net)
+     3    4.116209    0.013825    0.044036    1.068406 ^ _114863_/ZN (AND2_X1)
+                                                         _037749_ (net)
+     2    3.558418    0.012370    0.037408    1.105814 ^ _114878_/ZN (AND2_X1)
+                                                         _037764_ (net)
+    10   19.199423    0.024880    0.042042    1.147856 ^ _117345_/Z (BUF_X2)
+                                                         _039909_ (net)
+     1    1.062342    0.009323    0.058899    1.206755 v _117346_/Z (MUX2_X1)
+                                                         _005717_ (net)
+                      0.009323    0.000000    1.206755 v _164062_/D (DFF_X1)
+                                              1.206755   data arrival time
+
+                      0.000000    3.250000    3.250000   clock core (rise edge)
+                                  0.000000    3.250000   clock network delay (ideal)
+                                 -0.050000    3.200000   clock uncertainty
+                                  0.000000    3.200000   clock reconvergence pessimism
+                                              3.200000 ^ _164062_/CK (DFF_X1)
+                                 -0.040532    3.159468   library setup time
+                                              3.159468   data required time
+---------------------------------------------------------------------------------------------
+                                              3.159468   data required time
+                                             -1.206755   data arrival time
+---------------------------------------------------------------------------------------------
+                                              1.952713   slack (MET)
+
+
+Startpoint: reset (input port clocked by core)
+Endpoint: _170613_ (removal check against rising-edge clock core)
+Path Group: asynchronous
+Path Type: min
+
+Fanout         Cap        Slew       Delay        Time   Description
+---------------------------------------------------------------------------------------------
+                      0.000000    0.000000    0.000000   clock core (rise edge)
+                                  0.000000    0.000000   clock network delay (ideal)
+                                  0.060000    0.060000 v input external delay
+     1    0.875250    0.040000    0.000000    0.060000 v reset (in)
+                                                         reset (net)
+     9    7.877251    0.012289    0.051867    0.111867 v _091617_/Z (BUF_X1)
+                                                         _018324_ (net)
+    10   10.100721    0.013760    0.041407    0.153274 v _091618_/Z (BUF_X1)
+                                                         _018325_ (net)
+     1    1.778528    0.008284    0.015118    0.168392 ^ _143704_/ZN (INV_X1)
+                                                         _001355_ (net)
+                      0.008284    0.000000    0.168392 ^ _170613_/RN (DFFR_X1)
+                                              0.168392   data arrival time
+
+                      0.000000    0.000000    0.000000   clock core (rise edge)
+                                  0.000000    0.000000   clock network delay (ideal)
+                                  0.015000    0.015000   clock uncertainty
+                                  0.000000    0.015000   clock reconvergence pessimism
+                                              0.015000 ^ _170613_/CK (DFFR_X1)
+                                  0.191748    0.206748   library removal time
+                                              0.206748   data required time
+---------------------------------------------------------------------------------------------
+                                              0.206748   data required time
+                                             -0.168392   data arrival time
+---------------------------------------------------------------------------------------------
+                                             -0.038356   slack (VIOLATED)
+
+
+Startpoint: io_fromSchedulers_wakeupVec_1_bits_vecWen
+            (input port clocked by core)
+Endpoint: _164164_ (rising edge-triggered flip-flop clocked by core)
+Path Group: core
+Path Type: min
+
+Fanout         Cap        Slew       Delay        Time   Description
+---------------------------------------------------------------------------------------------
+                      0.000000    0.000000    0.000000   clock core (rise edge)
+                                  0.000000    0.000000   clock network delay (ideal)
+                                  0.060000    0.060000 ^ input external delay
+     2    2.114949    0.040000    0.000000    0.060000 ^ io_fromSchedulers_wakeupVec_1_bits_vecWen (in)
+                                                         io_fromSchedulers_wakeupVec_1_bits_vecWen (net)
+                      0.040000    0.000000    0.060000 ^ _164164_/D (DFF_X1)
+                                              0.060000   data arrival time
+
+                      0.000000    0.000000    0.000000   clock core (rise edge)
+                                  0.000000    0.000000   clock network delay (ideal)
+                                  0.015000    0.015000   clock uncertainty
+                                  0.000000    0.015000   clock reconvergence pessimism
+                                              0.015000 ^ _164164_/CK (DFF_X1)
+                                  0.014990    0.029990   library hold time
+                                              0.029990   data required time
+---------------------------------------------------------------------------------------------
+                                              0.029990   data required time
+                                             -0.060000   data arrival time
+---------------------------------------------------------------------------------------------
+                                              0.030010   slack (MET)
+
+
+VDOT_TIMING_BEGIN
+worst slack 1.952713
+worst slack -0.038356
+tns 0.000000
+VDOT_TIMING_END
+max capacitance
+
+Pin                                        Limit         Cap       Slack
+------------------------------------------------------------------------
+_094517_/ZN                            10.471300   15.467286   -4.995986 (VIOLATED)
+_090927_/ZN                            10.471300   14.547297   -4.075998 (VIOLATED)
+_135100_/ZN                            10.471300   13.598710   -3.127410 (VIOLATED)
+_094523_/ZN                            10.471300   13.303540   -2.832240 (VIOLATED)
+_089984_/ZN                            10.471300   12.797092   -2.325792 (VIOLATED)
+_114847_/ZN                            10.471300   12.163020   -1.691720 (VIOLATED)
+_104136_/ZN                            10.471300   12.126861   -1.655561 (VIOLATED)
+_124577_/ZN                            10.471300   11.040436   -0.569136 (VIOLATED)
+_085609_/ZN                            10.471300   10.940202   -0.468902 (VIOLATED)
+_086195_/ZN                            16.021700   16.292818   -0.271118 (VIOLATED)
+
+VDOT_REPORT_END

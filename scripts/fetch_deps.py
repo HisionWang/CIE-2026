@@ -3,6 +3,7 @@
 
 import argparse
 from pathlib import Path
+from tempfile import TemporaryDirectory
 
 from common import BUILD, DEPS, git, load_lock, main_guard, require, run, write_json
 
@@ -17,20 +18,22 @@ def fetch(cache=None, verify_upstream=False):
                     f"Refusing to replace nonempty non-Git directory: {target}")
             target.parent.mkdir(parents=True, exist_ok=True)
             local = cache / repo["path"] if cache else None
-            if local and (local / ".git").exists():
-                # No alternates or hardlinks: deleting the cache cannot break this clone.
-                run(["git", "clone", "--no-hardlinks", "--no-checkout", local, target])
-                git(target, "remote", "set-url", "origin", repo["url"])
-                source = "local-independent-clone"
-            else:
-                run(["git", "clone", "--no-checkout", "--filter=blob:none",
-                     "--depth=1", repo["url"], target])
-                source = "public-upstream"
-            exists = run(["git", "-C", target, "cat-file", "-e",
-                          f"{repo['commit']}^{{commit}}"], allowed_failure=True)
-            if exists.returncode:
-                git(target, "fetch", "--depth=1", "origin", repo["commit"])
-            git(target, "checkout", "--detach", repo["commit"])
+            # Fetch only the locked tree. Cloning all refs from a partial clone
+            # can fail on missing objects belonging to an unrelated branch.
+            # Stage it on the same filesystem so an interrupted fetch is retryable.
+            with TemporaryDirectory(dir=target.parent, prefix=".fetch-") as tmp:
+                checkout = Path(tmp) / "repo"
+                run(["git", "init", "-q", checkout])
+                git(checkout, "remote", "add", "origin", repo["url"])
+                command = ["git", "-C", checkout, "fetch", "--no-tags", "--depth=1"]
+                cached = local and (local / ".git").exists() and run(
+                    [*command, local, repo["commit"]], allowed_failure=True
+                ).returncode == 0
+                if not cached:
+                    run([*command, "origin", repo["commit"]])
+                source = "local-independent-clone" if cached else "public-upstream"
+                git(checkout, "checkout", "--detach", repo["commit"])
+                checkout.rename(target)
         else:
             require(git(target, "rev-parse", "--show-toplevel") == str(target.resolve()),
                     f"Not an independent repository: {target}")

@@ -1,0 +1,247 @@
+
+ /----------------------------------------------------------------------------\
+ |                                                                            |
+ |  yosys -- Yosys Open SYnthesis Suite                                       |
+ |                                                                            |
+ |  Copyright (C) 2012 - 2020  Claire Xenia Wolf <claire@yosyshq.com>         |
+ |                                                                            |
+ |  Permission to use, copy, modify, and/or distribute this software for any  |
+ |  purpose with or without fee is hereby granted, provided that the above    |
+ |  copyright notice and this permission notice appear in all copies.         |
+ |                                                                            |
+ |  THE SOFTWARE IS PROVIDED "AS IS" AND THE AUTHOR DISCLAIMS ALL WARRANTIES  |
+ |  WITH REGARD TO THIS SOFTWARE INCLUDING ALL IMPLIED WARRANTIES OF          |
+ |  MERCHANTABILITY AND FITNESS. IN NO EVENT SHALL THE AUTHOR BE LIABLE FOR   |
+ |  ANY SPECIAL, DIRECT, INDIRECT, OR CONSEQUENTIAL DAMAGES OR ANY DAMAGES    |
+ |  WHATSOEVER RESULTING FROM LOSS OF USE, DATA OR PROFITS, WHETHER IN AN     |
+ |  ACTION OF CONTRACT, NEGLIGENCE OR OTHER TORTIOUS ACTION, ARISING OUT OF   |
+ |  OR IN CONNECTION WITH THE USE OR PERFORMANCE OF THIS SOFTWARE.            |
+ |                                                                            |
+ \----------------------------------------------------------------------------/
+
+ Yosys 0.33 (git sha1 2584903a060)
+
+
+-- Executing script file `extract.ys' --
+
+1. Executing Verilog-2005 frontend: old.sv
+Parsing SystemVerilog input from `old.sv' to AST representation.
+Generating RTLIL representation for module `\old'.
+Successfully finished Verilog frontend.
+
+2. Executing Verilog-2005 frontend: new.sv
+Parsing SystemVerilog input from `new.sv' to AST representation.
+Generating RTLIL representation for module `\new_mac'.
+Successfully finished Verilog frontend.
+
+3. Executing PROC pass (convert processes to netlists).
+
+3.1. Executing PROC_CLEAN pass (remove empty switches from decision trees).
+Cleaned up 0 empty switches.
+
+3.2. Executing PROC_RMDEAD pass (remove dead branches from decision trees).
+Marked 1 switch rules as full_case in process $proc$new.sv:289$2690 in module new_mac.
+Marked 1 switch rules as full_case in process $proc$old.sv:364$344 in module old.
+Removed a total of 0 dead cases.
+
+3.3. Executing PROC_PRUNE pass (remove redundant assignments in processes).
+Removed 0 redundant assignments.
+Promoted 0 assignments to connections.
+
+3.4. Executing PROC_INIT pass (extract init attributes).
+
+3.5. Executing PROC_ARST pass (detect async resets in processes).
+Found async reset \reset in `\new_mac.$proc$new.sv:289$2690'.
+Found async reset \reset in `\old.$proc$old.sv:364$344'.
+
+3.6. Executing PROC_ROM pass (convert switches to ROMs).
+Converted 0 switches.
+<suppressed ~6 debug messages>
+
+3.7. Executing PROC_MUX pass (convert decision trees to multiplexers).
+Creating decoders for process `\new_mac.$proc$new.sv:2352$4792'.
+     1/17: $0\productRows_1[127:0]
+     2/17: $0\productRows_0[127:0]
+     3/17: $0\isFixPS2[0:0]
+     4/17: $0\isFixPS2_r[0:0]
+     5/17: $0\isSubS2[0:0]
+     6/17: $0\isSubS2_r[0:0]
+     7/17: $0\vxrmS2[1:0]
+     8/17: $0\vxrmS2_r[1:0]
+     9/17: $0\uopIdxS2[5:0]
+    10/17: $0\widenS2[0:0]
+    11/17: $0\highHalfS2[0:0]
+    12/17: $0\sewS2_oneHot[3:0]
+    13/17: $0\walOut_r[127:0]
+    14/17: $0\uopIdxS1[5:0]
+    15/17: $0\widenS1[0:0]
+    16/17: $0\highHalfS1[0:0]
+    17/17: $0\sewS1_oneHot[3:0]
+Creating decoders for process `\new_mac.$proc$new.sv:289$2690'.
+     1/1: $0\fireS1_last_r[0:0]
+Creating decoders for process `\old.$proc$old.sv:2305$2347'.
+     1/21: $0\isFixPS2[0:0]
+     2/21: $0\isFixPS2_r[0:0]
+     3/21: $0\isSubS2[0:0]
+     4/21: $0\isSubS2_r[0:0]
+     5/21: $0\vxrmS2[1:0]
+     6/21: $0\vxrmS2_r[1:0]
+     7/21: $0\uopIdxS2[5:0]
+     8/21: $0\widenS2[0:0]
+     9/21: $0\highHalfS2[0:0]
+    10/21: $0\sewS2_oneHot[3:0]
+    11/21: $0\walOut_r[127:0]
+    12/21: $0\uopIdxS1[5:0]
+    13/21: $0\widenS1[0:0]
+    14/21: $0\highHalfS1[0:0]
+    15/21: $0\sewS1_oneHot[3:0]
+    16/21: $0\wallaceOut_mid_reg_5[127:0]
+    17/21: $0\wallaceOut_mid_reg_4[127:0]
+    18/21: $0\wallaceOut_mid_reg_3[127:0]
+    19/21: $0\wallaceOut_mid_reg_2[127:0]
+    20/21: $0\wallaceOut_mid_reg_1[127:0]
+    21/21: $0\wallaceOut_mid_reg_0[127:0]
+Creating decoders for process `\old.$proc$old.sv:364$344'.
+     1/1: $0\fireS1_last_r[0:0]
+
+3.8. Executing PROC_DLATCH pass (convert process syncs to latches).
+
+3.9. Executing PROC_DFF pass (convert process syncs to FFs).
+Creating register for signal `\new_mac.\sewS1_oneHot' using process `\new_mac.$proc$new.sv:2352$4792'.
+  created $dff cell `$procdff$4911' with positive edge clock.
+Creating register for signal `\new_mac.\highHalfS1' using process `\new_mac.$proc$new.sv:2352$4792'.
+  created $dff cell `$procdff$4912' with positive edge clock.
+Creating register for signal `\new_mac.\widenS1' using process `\new_mac.$proc$new.sv:2352$4792'.
+  created $dff cell `$procdff$4913' with positive edge clock.
+Creating register for signal `\new_mac.\uopIdxS1' using process `\new_mac.$proc$new.sv:2352$4792'.
+  created $dff cell `$procdff$4914' with positive edge clock.
+Creating register for signal `\new_mac.\walOut_r' using process `\new_mac.$proc$new.sv:2352$4792'.
+  created $dff cell `$procdff$4915' with positive edge clock.
+Creating register for signal `\new_mac.\sewS2_oneHot' using process `\new_mac.$proc$new.sv:2352$4792'.
+  created $dff cell `$procdff$4916' with positive edge clock.
+Creating register for signal `\new_mac.\highHalfS2' using process `\new_mac.$proc$new.sv:2352$4792'.
+  created $dff cell `$procdff$4917' with positive edge clock.
+Creating register for signal `\new_mac.\widenS2' using process `\new_mac.$proc$new.sv:2352$4792'.
+  created $dff cell `$procdff$4918' with positive edge clock.
+Creating register for signal `\new_mac.\uopIdxS2' using process `\new_mac.$proc$new.sv:2352$4792'.
+  created $dff cell `$procdff$4919' with positive edge clock.
+Creating register for signal `\new_mac.\vxrmS2_r' using process `\new_mac.$proc$new.sv:2352$4792'.
+  created $dff cell `$procdff$4920' with positive edge clock.
+Creating register for signal `\new_mac.\vxrmS2' using process `\new_mac.$proc$new.sv:2352$4792'.
+  created $dff cell `$procdff$4921' with positive edge clock.
+Creating register for signal `\new_mac.\isSubS2_r' using process `\new_mac.$proc$new.sv:2352$4792'.
+  created $dff cell `$procdff$4922' with positive edge clock.
+Creating register for signal `\new_mac.\isSubS2' using process `\new_mac.$proc$new.sv:2352$4792'.
+  created $dff cell `$procdff$4923' with positive edge clock.
+Creating register for signal `\new_mac.\isFixPS2_r' using process `\new_mac.$proc$new.sv:2352$4792'.
+  created $dff cell `$procdff$4924' with positive edge clock.
+Creating register for signal `\new_mac.\isFixPS2' using process `\new_mac.$proc$new.sv:2352$4792'.
+  created $dff cell `$procdff$4925' with positive edge clock.
+Creating register for signal `\new_mac.\productRows_0' using process `\new_mac.$proc$new.sv:2352$4792'.
+  created $dff cell `$procdff$4926' with positive edge clock.
+Creating register for signal `\new_mac.\productRows_1' using process `\new_mac.$proc$new.sv:2352$4792'.
+  created $dff cell `$procdff$4927' with positive edge clock.
+Creating register for signal `\new_mac.\fireS1_last_r' using process `\new_mac.$proc$new.sv:289$2690'.
+  created $adff cell `$procdff$4928' with positive edge clock and positive level reset.
+Creating register for signal `\old.\wallaceOut_mid_reg_0' using process `\old.$proc$old.sv:2305$2347'.
+  created $dff cell `$procdff$4929' with positive edge clock.
+Creating register for signal `\old.\wallaceOut_mid_reg_1' using process `\old.$proc$old.sv:2305$2347'.
+  created $dff cell `$procdff$4930' with positive edge clock.
+Creating register for signal `\old.\wallaceOut_mid_reg_2' using process `\old.$proc$old.sv:2305$2347'.
+  created $dff cell `$procdff$4931' with positive edge clock.
+Creating register for signal `\old.\wallaceOut_mid_reg_3' using process `\old.$proc$old.sv:2305$2347'.
+  created $dff cell `$procdff$4932' with positive edge clock.
+Creating register for signal `\old.\wallaceOut_mid_reg_4' using process `\old.$proc$old.sv:2305$2347'.
+  created $dff cell `$procdff$4933' with positive edge clock.
+Creating register for signal `\old.\wallaceOut_mid_reg_5' using process `\old.$proc$old.sv:2305$2347'.
+  created $dff cell `$procdff$4934' with positive edge clock.
+Creating register for signal `\old.\sewS1_oneHot' using process `\old.$proc$old.sv:2305$2347'.
+  created $dff cell `$procdff$4935' with positive edge clock.
+Creating register for signal `\old.\highHalfS1' using process `\old.$proc$old.sv:2305$2347'.
+  created $dff cell `$procdff$4936' with positive edge clock.
+Creating register for signal `\old.\widenS1' using process `\old.$proc$old.sv:2305$2347'.
+  created $dff cell `$procdff$4937' with positive edge clock.
+Creating register for signal `\old.\uopIdxS1' using process `\old.$proc$old.sv:2305$2347'.
+  created $dff cell `$procdff$4938' with positive edge clock.
+Creating register for signal `\old.\walOut_r' using process `\old.$proc$old.sv:2305$2347'.
+  created $dff cell `$procdff$4939' with positive edge clock.
+Creating register for signal `\old.\sewS2_oneHot' using process `\old.$proc$old.sv:2305$2347'.
+  created $dff cell `$procdff$4940' with positive edge clock.
+Creating register for signal `\old.\highHalfS2' using process `\old.$proc$old.sv:2305$2347'.
+  created $dff cell `$procdff$4941' with positive edge clock.
+Creating register for signal `\old.\widenS2' using process `\old.$proc$old.sv:2305$2347'.
+  created $dff cell `$procdff$4942' with positive edge clock.
+Creating register for signal `\old.\uopIdxS2' using process `\old.$proc$old.sv:2305$2347'.
+  created $dff cell `$procdff$4943' with positive edge clock.
+Creating register for signal `\old.\vxrmS2_r' using process `\old.$proc$old.sv:2305$2347'.
+  created $dff cell `$procdff$4944' with positive edge clock.
+Creating register for signal `\old.\vxrmS2' using process `\old.$proc$old.sv:2305$2347'.
+  created $dff cell `$procdff$4945' with positive edge clock.
+Creating register for signal `\old.\isSubS2_r' using process `\old.$proc$old.sv:2305$2347'.
+  created $dff cell `$procdff$4946' with positive edge clock.
+Creating register for signal `\old.\isSubS2' using process `\old.$proc$old.sv:2305$2347'.
+  created $dff cell `$procdff$4947' with positive edge clock.
+Creating register for signal `\old.\isFixPS2_r' using process `\old.$proc$old.sv:2305$2347'.
+  created $dff cell `$procdff$4948' with positive edge clock.
+Creating register for signal `\old.\isFixPS2' using process `\old.$proc$old.sv:2305$2347'.
+  created $dff cell `$procdff$4949' with positive edge clock.
+Creating register for signal `\old.\fireS1_last_r' using process `\old.$proc$old.sv:364$344'.
+  created $adff cell `$procdff$4950' with positive edge clock and positive level reset.
+
+3.10. Executing PROC_MEMWR pass (convert process memory writes to cells).
+
+3.11. Executing PROC_CLEAN pass (remove empty switches from decision trees).
+Found and cleaned up 2 empty switches in `\new_mac.$proc$new.sv:2352$4792'.
+Removing empty process `new_mac.$proc$new.sv:2352$4792'.
+Found and cleaned up 1 empty switch in `\new_mac.$proc$new.sv:289$2690'.
+Removing empty process `new_mac.$proc$new.sv:289$2690'.
+Found and cleaned up 2 empty switches in `\old.$proc$old.sv:2305$2347'.
+Removing empty process `old.$proc$old.sv:2305$2347'.
+Found and cleaned up 1 empty switch in `\old.$proc$old.sv:364$344'.
+Removing empty process `old.$proc$old.sv:364$344'.
+Cleaned up 6 empty switches.
+
+3.12. Executing OPT_EXPR pass (perform const folding).
+Optimizing module new_mac.
+<suppressed ~3 debug messages>
+Optimizing module old.
+<suppressed ~3 debug messages>
+
+4. Executing OPT_CLEAN pass (remove unused cells and wires).
+Finding unused cells or wires in module \new_mac..
+Finding unused cells or wires in module \old..
+Removed 0 unused cells and 1124 unused wires.
+<suppressed ~2 debug messages>
+
+5. Executing MITER pass (creating miter circuit).
+Creating miter cell "compare" with gold cell "old" and gate cell "new_mac".
+
+5.1. Executing FLATTEN pass (flatten design).
+<suppressed ~2 debug messages>
+
+5.2. Executing OPT_EXPR pass (perform const folding).
+Optimizing module compare.
+
+6. Executing HIERARCHY pass (managing design hierarchy).
+
+6.1. Analyzing design hierarchy..
+Top module:  \compare
+
+6.2. Analyzing design hierarchy..
+Top module:  \compare
+Removing unused module `\new_mac'.
+Removing unused module `\old'.
+Removed 2 unused modules.
+
+7. Executing OPT_CLEAN pass (remove unused cells and wires).
+Finding unused cells or wires in module \compare..
+
+8. Executing CHECK pass (checking for obvious problems).
+Checking module compare...
+Found and reported 0 problems.
+
+9. Executing JSON backend.
+
+End of script. Logfile hash: fa871d5e31, CPU: user 11.26s system 0.83s, MEM: 383.16 MB peak
+Yosys 0.33 (git sha1 2584903a060)
+Time spent: 34% 1x check (4 sec), 24% 2x opt_clean (2 sec), ...

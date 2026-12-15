@@ -1,15 +1,26 @@
 {
   "XiangShan": {
-    "src/main/scala/xiangshan/backend/decode/Instructions.scala": "cfcf07037c55e5d830a0face164b64f56db4b914f08d0b7e7d127c107ea21ad7",
-    "src/main/scala/xiangshan/backend/decode/VecDecoder.scala": "82dc7ae75ab65e93a02c168c6d11521f6c0b5f918eba9aa18543d29e7c6c73ad",
-    "src/main/scala/xiangshan/backend/decode/isa/bitfield/RiscvInst.scala": "8629a6f4011df9c234aafaa8bdc15ccc8e24832de1d1819d3981428f52ded323",
-    "src/main/scala/xiangshan/backend/fu/wrapper/VIAluFix.scala": "4957e79ebc76a62a4addd77659464bef324f7d882b866f2fc80ad4c02a96fe6c",
-    "src/main/scala/xiangshan/Parameters.scala": "383f1960450564180ad51a3e5c95ad22ace3c71924b083d561cc1d4712210df9"
+    "src/main/scala/xiangshan/backend/datapath/BypassNetwork.scala": "d95de9abab1a8a45c7cd46c7dc0688bca2c48ba49910602d70a15875d063963d",
+    "src/main/scala/xiangshan/backend/Bundles.scala": "43fc814d64111be883ee215929c7dc7e6003d4abfb4829e1daeedca5c0983ac0",
+    "src/main/scala/xiangshan/backend/exu/ExeUnit.scala": "3e8095ad7801fce7a0f1cf0899ff2495010500151c2612ad3c8775f84103ea1c",
+    "src/main/scala/xiangshan/backend/fu/wrapper/CSR.scala": "f2439d5ca29cab93eea78ddb2cbd451c42530e99eab77f0eaa73fd0cd53d17f5",
+    "src/main/scala/xiangshan/backend/issue/IssueQueue.scala": "eb5dfb9b1058774733e4e5951a145a9ba884f39e703f252689429b3aa0b3f6cb",
+    "src/main/scala/xiangshan/backend/rob/ExceptionGen.scala": "8d8672b0dcecc921d476429a9b05835bb196b48298f325672b569a1eea574c73",
+    "src/main/scala/xiangshan/backend/rob/Rob.scala": "f9d3f3610737c8a217fec0b602e9772559e2f489c504b4db66e09c348ea7a107",
+    "src/main/scala/xiangshan/backend/rob/RobBundles.scala": "a075fed0648098cff09117c29149d1b0042200afb6aabbcc2ffbf7fbf83df7e2",
+    "src/main/scala/xiangshan/backend/decode/DecodeUnit.scala": "c556bdaffe432e84f29d0eb8d5fd52e14f57561fd235db6af97d2e3c5f37a554",
+    "src/main/scala/xiangshan/backend/decode/VecDecoder.scala": "412be6a3bb3e41ccb18a31cbb20075f9ebb8ba675cb23c75901effe380e83d9a",
+    "src/main/scala/xiangshan/backend/decode/VecExceptionGen.scala": "b151048585e1b2e66a3174e2b95d90f22cd2b2227d64db27e206e13d9bc17e04",
+    "src/main/scala/xiangshan/backend/decode/isa/bitfield/RiscvInst.scala": "56450e31e5e048b4b43afab0d9def511b4f1643af07a376b80772c4c780989f2",
+    "src/main/scala/xiangshan/backend/fu/wrapper/VDotConfig.scala": "231dc9924b7aa41177e0c47826e95d725394ec7dbb31bdc6f57123b0ee6b73ed",
+    "src/main/scala/xiangshan/backend/fu/wrapper/VIAluFix.scala": "4baca5d87e23488852d98f6ea4d07a4acb900eb59df4f0fed2c817c2aff38ec1",
+    "src/main/scala/xiangshan/backend/fu/wrapper/VIMacU.scala": "0302a7d096e83e4bab4e45627f1443bffbd3d8f75db5189dfa7bbcc0bff67238",
+    "src/main/scala/xiangshan/Parameters.scala": "498783d6e2ff7b515830f27388c5b3e3ac21b5bea9903313e9b31cd173404b10"
   },
   "NEMU": {
-    "src/isa/riscv64/include/isa-all-instr.h": "14d866d3b6424556bae995e8881ae586cca024c84f6d227c08fe655fd5a210d8",
-    "src/isa/riscv64/instr/decode.c": "e59c8445560cd37d6b967f86e005fae5b752041d869545ab8f523aa19dc24a43",
-    "src/isa/riscv64/instr/rvv/vcompute.h": "53b524f2729d21118162673e4747e813d0f3572ca23c914aca7264bd43ef331b",
+    "src/isa/riscv64/include/isa-all-instr.h": "72d697a1007c4a3c5ae3c3b0f64ac5fb795300ad8a4a4ff3ad47efe0ad69af32",
+    "src/isa/riscv64/instr/decode.c": "3c232fe12a88a2523ccffd88633957952c22683873834118a8afa9dcda8fe1d1",
+    "src/isa/riscv64/instr/rvv/vcompute.h": "88905bbdea3741796425bf477d97864f4c5ccf926345777614a49f4d9ea136f2",
     "src/memory/paddr.c": "09a3aaa127d148cd508fef6862d25e6c841134c51592271aee2829b2dfbe31ea"
   },
   "nexus-am": {
@@ -25,12 +36,15 @@
     "apps/vdot_stage3/probe.c": "02e0ed930204fcd82ad3f483ec89ca8a82c97e614cd531400883b87a43614557"
   },
   "rocket-chip": {
-    "src/main/scala/rocket/Instructions.scala": "60d1e99442332f246fde55ff4e7f82e9c4f83c0f537390a7e75ca519a0422faf"
+    "src/main/scala/rocket/Instructions.scala": "0645d7c56757f71d438e7d0cf337e133ddcea266999e703f373404453ef4f4c6"
   },
   "yunsuan": {
-    "src/main/scala/yunsuan/encoding/Opcode/VialuOpcode.scala": "626fdca6695b89ac66403f9db77c44677962091cf9917c50b813c7953e64bc73",
-    "src/main/scala/yunsuan/package.scala": "4cc5ee0f3dc45a3ec3a999ac65039f0224e235a22cd64224ed181b5214a09dee",
+    "src/main/scala/yunsuan/encoding/Opcode/VialuOpcode.scala": "00ea8ee3cc446efd16f5113fb342a0ef7c94e7ef5c3108d41a975ef606137036",
+    "src/main/scala/yunsuan/encoding/Opcode/VimacOpcode.scala": "41948c05a2d46f6fd90d21cedb53893f46a17d885ca88986ea50cc5e591d6ded",
+    "src/main/scala/yunsuan/package.scala": "032d614cbd2bace2218ebb15e5b1573c57c53e8cfc5596d65550d024ad6c9115",
     "src/main/scala/yunsuan/vector/VectorALU/VAluDecode.scala": "255561ae8de933e7705f8bd1383e8795981877ed2f11ccf9a4558917e1289607",
-    "src/main/scala/yunsuan/vector/VectorALU/VDot64b.scala": "534da3ef92d32da55718dc8ede54411971cd0db622cb8d3550dc4622fc1fb87a"
+    "src/main/scala/yunsuan/vector/VectorALU/VDot64b.scala": "677bb74607a354b316c0fc7aad1b56e2be3a18c3e88e87b759e39809b83e2249",
+    "src/main/scala/yunsuan/vector/VectorALU/EmitVDot.scala": "96e61b10cded0182a1b1a93c6dee82d3bfb94016defb956cfd8b069825927d2c",
+    "src/main/scala/yunsuan/vector/vectorIMAC/VIMac64b.scala": "d5284e77e8de02c48ef27655f78bde7c25209ae74d7d1e0dcac08fae4d29c34e"
   }
 }

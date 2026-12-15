@@ -1,0 +1,142 @@
+Failed to load tclreadline.tcl
+OpenSTA 2.6.0 aa598a2f14 Copyright (c) 2024, Parallax Software, Inc.
+License GPLv3: GNU GPL version 3 <http://gnu.org/licenses/gpl.html>
+
+This is free software, and you are free to change and redistribute it
+under certain conditions; type `show_copying' for details. 
+This program comes with ABSOLUTELY NO WARRANTY; for details type `show_warranty'.
+Warning: /nfs/home/wanghao/myWork/CIE-2026/.build/tools/orfs/flow/platforms/asap7/lib/NLDM/asap7sc7p5t_SIMPLE_RVT_SS_nldm_211120.lib.gz line 13156, timing group from output port.
+Warning: /nfs/home/wanghao/myWork/CIE-2026/.build/tools/orfs/flow/platforms/asap7/lib/NLDM/asap7sc7p5t_SIMPLE_RVT_SS_nldm_211120.lib.gz line 13189, timing group from output port.
+Warning: /nfs/home/wanghao/myWork/CIE-2026/.build/tools/orfs/flow/platforms/asap7/lib/NLDM/asap7sc7p5t_SIMPLE_RVT_SS_nldm_211120.lib.gz line 13222, timing group from output port.
+Warning: /nfs/home/wanghao/myWork/CIE-2026/.build/tools/orfs/flow/platforms/asap7/lib/NLDM/asap7sc7p5t_SIMPLE_RVT_SS_nldm_211120.lib.gz line 13255, timing group from output port.
+Warning: /nfs/home/wanghao/myWork/CIE-2026/.build/tools/orfs/flow/platforms/asap7/lib/NLDM/asap7sc7p5t_SIMPLE_RVT_SS_nldm_211120.lib.gz line 13288, timing group from output port.
+Warning: /nfs/home/wanghao/myWork/CIE-2026/.build/tools/orfs/flow/platforms/asap7/lib/NLDM/asap7sc7p5t_SIMPLE_RVT_SS_nldm_211120.lib.gz line 13321, timing group from output port.
+Warning: /nfs/home/wanghao/myWork/CIE-2026/.build/tools/orfs/flow/platforms/asap7/lib/NLDM/asap7sc7p5t_SIMPLE_RVT_SS_nldm_211120.lib.gz line 13354, timing group from output port.
+Warning: /nfs/home/wanghao/myWork/CIE-2026/.build/tools/orfs/flow/platforms/asap7/lib/NLDM/asap7sc7p5t_SIMPLE_RVT_SS_nldm_211120.lib.gz line 14748, timing group from output port.
+Warning: /nfs/home/wanghao/myWork/CIE-2026/.build/tools/orfs/flow/platforms/asap7/lib/NLDM/asap7sc7p5t_SIMPLE_RVT_SS_nldm_211120.lib.gz line 14781, timing group from output port.
+Warning: /nfs/home/wanghao/myWork/CIE-2026/.build/tools/orfs/flow/platforms/asap7/lib/NLDM/asap7sc7p5t_SIMPLE_RVT_SS_nldm_211120.lib.gz line 14814, timing group from output port.
+VDOT_CHECK_BEGIN
+VDOT_CHECK_END
+Startpoint: io_vs2[27] (input port clocked by core)
+Endpoint: _9700_ (rising edge-triggered flip-flop clocked by core)
+Path Group: core
+Path Type: max
+
+Fanout         Cap        Slew       Delay        Time   Description
+---------------------------------------------------------------------------------------------
+                      0.000000    0.000000    0.000000   clock core (rise edge)
+                                  0.000000    0.000000   clock network delay (ideal)
+                                 50.000000   50.000000 v input external delay
+     3    1.462294   20.000000    0.000000   50.000000 v io_vs2[27] (in)
+                                                         io_vs2[27] (net)
+    10    4.950084   23.871759   37.540348   87.540352 v _7078_/Y (BUFx3_ASAP7_75t_R)
+                                                         _1893_ (net)
+    10    4.057394   21.130743   37.130466  124.670815 v _7079_/Y (BUFx3_ASAP7_75t_R)
+                                                         _1894_ (net)
+     2    0.708536   47.941601   30.876427  155.547241 ^ _7200_/Y (AOI22xp33_ASAP7_75t_R)
+                                                         _2011_ (net)
+     1    0.889497   40.802288   36.877430  192.424667 v _7202_/Y (NOR2xp33_ASAP7_75t_R)
+                                                         _2013_ (net)
+     3    2.039705   74.014992   48.724178  241.148849 ^ _7203_/Y (XNOR2xp5_ASAP7_75t_R)
+                                                         _2014_ (net)
+     2    1.671141   34.125969   54.138779  295.287628 ^ _7204_/Y (AND3x1_ASAP7_75t_R)
+                                                         _2015_ (net)
+     4    3.176436   50.301987   37.404800  332.692444 v _7206_/Y (NOR3x1_ASAP7_75t_R)
+                                                         _2017_ (net)
+     1    0.889497   43.716408   40.165565  372.858002 v _7262_/Y (XOR2xp5_ASAP7_75t_R)
+                                                         _2072_ (net)
+     2    0.912785   48.136288   43.426319  416.284302 v _7263_/Y (XNOR2xp5_ASAP7_75t_R)
+                                                         _2073_ (net)
+     3    1.326395   19.087122   39.399319  455.683624 v _7264_/Y (AND3x1_ASAP7_75t_R)
+                                                         _2074_ (net)
+     2    1.946732   98.257912   57.138931  512.822571 ^ _7281_/Y (AOI31xp33_ASAP7_75t_R)
+                                                         _2090_ (net)
+     1    0.858791   48.079582   56.503414  569.325989 ^ _7308_/Y (XOR2xp5_ASAP7_75t_R)
+                                                         _2117_ (net)
+     3    2.331650   23.732588   66.394226  635.720215 v _7309_/Y (XNOR2x2_ASAP7_75t_R)
+                                                         _2118_ (net)
+     1    0.942926   38.768349   22.690683  658.410889 ^ _7365_/Y (NAND2xp5_ASAP7_75t_R)
+                                                         _2173_ (net)
+     3    2.179767   52.160816   32.003345  690.414246 v _7367_/Y (AOI31xp67_ASAP7_75t_R)
+                                                         _2175_ (net)
+     4    2.944499   58.653797   40.953186  731.367432 ^ _7460_/Y (AOI31xp67_ASAP7_75t_R)
+                                                         _2266_ (net)
+     3    1.306186   40.740215   37.927216  769.294617 v _7549_/Y (O2A1O1Ixp5_ASAP7_75t_R)
+                                                         _2353_ (net)
+     1    0.491382   16.750530   48.351879  817.646484 v _7582_/Y (OR3x1_ASAP7_75t_R)
+                                                         _2385_ (net)
+     1    0.524726   44.512680   23.354929  841.001465 ^ _7585_/Y (A2O1A1Ixp33_ASAP7_75t_R)
+                                                         _0227_ (net)
+                     44.512680    0.000000  841.001465 ^ _9700_/D (DFFHQNx1_ASAP7_75t_R)
+                                            841.001465   data arrival time
+
+                      0.000000  625.000000  625.000000   clock core (rise edge)
+                                  0.000000  625.000000   clock network delay (ideal)
+                                -25.000000  600.000000   clock uncertainty
+                                  0.000000  600.000000   clock reconvergence pessimism
+                                            600.000000 ^ _9700_/CLK (DFFHQNx1_ASAP7_75t_R)
+                                -30.394308  569.605713   library setup time
+                                            569.605713   data required time
+---------------------------------------------------------------------------------------------
+                                            569.605713   data required time
+                                           -841.001465   data arrival time
+---------------------------------------------------------------------------------------------
+                                           -271.395752   slack (VIOLATED)
+
+
+Startpoint: reset (input port clocked by core)
+Endpoint: _9749_ (rising edge-triggered flip-flop clocked by core)
+Path Group: core
+Path Type: min
+
+Fanout         Cap        Slew       Delay        Time   Description
+---------------------------------------------------------------------------------------------
+                      0.000000    0.000000    0.000000   clock core (rise edge)
+                                  0.000000    0.000000   clock network delay (ideal)
+                                 30.000000   30.000000 ^ input external delay
+     1    0.187566   20.000000    0.000000   30.000000 ^ reset (in)
+                                                         reset (net)
+     1    0.442001   19.999588   19.154051   49.154049 v _9180_/Y (NOR2xp33_ASAP7_75t_R)
+                                                         _0276_ (net)
+                     19.999588    0.000000   49.154049 v _9749_/D (DFFHQNx1_ASAP7_75t_R)
+                                             49.154049   data arrival time
+
+                      0.000000    0.000000    0.000000   clock core (rise edge)
+                                  0.000000    0.000000   clock network delay (ideal)
+                                  7.500000    7.500000   clock uncertainty
+                                  0.000000    7.500000   clock reconvergence pessimism
+                                              7.500000 ^ _9749_/CLK (DFFHQNx1_ASAP7_75t_R)
+                                 12.096180   19.596178   library hold time
+                                             19.596178   data required time
+---------------------------------------------------------------------------------------------
+                                             19.596178   data required time
+                                            -49.154049   data arrival time
+---------------------------------------------------------------------------------------------
+                                             29.557871   slack (MET)
+
+
+VDOT_TIMING_BEGIN
+worst slack -271.395752
+worst slack 29.557871
+tns -15913.293945
+VDOT_TIMING_END
+max slew
+
+Pin                                        Limit        Slew       Slack
+------------------------------------------------------------------------
+_4875_/Y                              320.000000  367.529114  -47.529121 (VIOLATED)
+_9769_/A                              320.000000  367.529114  -47.529121 (VIOLATED)
+_9770_/A                              320.000000  367.529114  -47.529121 (VIOLATED)
+_9771_/A                              320.000000  367.529114  -47.529121 (VIOLATED)
+_9772_/A                              320.000000  367.529114  -47.529121 (VIOLATED)
+_9773_/A                              320.000000  367.529114  -47.529121 (VIOLATED)
+_9774_/A                              320.000000  367.529114  -47.529121 (VIOLATED)
+_9775_/A                              320.000000  367.529114  -47.529121 (VIOLATED)
+_9776_/A                              320.000000  367.529114  -47.529121 (VIOLATED)
+_9777_/A                              320.000000  367.529114  -47.529121 (VIOLATED)
+_9778_/A                              320.000000  367.529114  -47.529121 (VIOLATED)
+_9779_/A                              320.000000  367.529114  -47.529121 (VIOLATED)
+_9780_/A                              320.000000  367.529114  -47.529121 (VIOLATED)
+_9781_/A                              320.000000  367.529114  -47.529121 (VIOLATED)
+
+VDOT_REPORT_END

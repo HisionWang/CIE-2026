@@ -1,0 +1,42 @@
+{
+  "openroad.deb": {
+    "source": "https://github.com/Precision-Innovations/OpenROAD/releases/download/2024-12-14/openroad_2.0-17598-ga008522d8_amd64-ubuntu-22.04.deb",
+    "sha256": "40ed178396b0276a5d5dfbbe695c9de9aac9088157a6655be02b39a0cef07207"
+  },
+  "sv2v-Linux.zip": {
+    "source": "https://github.com/zachjs/sv2v/releases/download/v0.0.13/sv2v-Linux.zip",
+    "sha256": "552799a1d76cd177b9b4cc63a3e77823a3d2a6eb4ec006569288abeff28e1ff8"
+  },
+  "libdouble-conversion3_3.3.0-1build1_amd64.deb": {
+    "source": "pool/universe/d/double-conversion/libdouble-conversion3_3.3.0-1build1_amd64.deb",
+    "sha256": "856f534738da20fa9d8c271e17781fba3dc180bbbab116c22a0b569f6f506e25"
+  },
+  "libmd4c0_0.4.8-1build1_amd64.deb": {
+    "source": "pool/universe/m/md4c/libmd4c0_0.4.8-1build1_amd64.deb",
+    "sha256": "34fd2e7a7aa62ada2597cffd4529f086cb5058a6d7ac0048695254bd9fd882d7"
+  },
+  "libpython3.10.deb": {
+    "source": "pool/main/p/python3.10/libpython3.10_3.10.4-3_amd64.deb",
+    "sha256": "220139c612b3bd29645d4d7e93e0169344187e1229828d5802bca3b29abfe19a"
+  },
+  "libqt5charts5_5.15.13-1_amd64.deb": {
+    "source": "pool/universe/q/qtcharts-opensource-src/libqt5charts5_5.15.13-1_amd64.deb",
+    "sha256": "ecbe66ccf9ad309f0874c12c0cb15a888b4de61933ea175543753a03b5209fd5"
+  },
+  "libqt5core5t64_5.15.13+dfsg-1ubuntu1_amd64.deb": {
+    "source": "pool/universe/q/qtbase-opensource-src/libqt5core5t64_5.15.13+dfsg-1ubuntu1_amd64.deb",
+    "sha256": "8fb5c6a51ae436fefc41e0c9ad7a363ba8ab6b35db727eff5a469de2ee9f52bc"
+  },
+  "libqt5gui5t64_5.15.13+dfsg-1ubuntu1_amd64.deb": {
+    "source": "pool/universe/q/qtbase-opensource-src/libqt5gui5t64_5.15.13+dfsg-1ubuntu1_amd64.deb",
+    "sha256": "e2c8a969c3566bdad2b692c611ec0e6bbeaeed88db55e71bbd4f61a414b89252"
+  },
+  "libqt5widgets5t64_5.15.13+dfsg-1ubuntu1_amd64.deb": {
+    "source": "pool/universe/q/qtbase-opensource-src/libqt5widgets5t64_5.15.13+dfsg-1ubuntu1_amd64.deb",
+    "sha256": "bdcb4395194d5062fcbda9ba70ae6d4deef75671d70140543d58ef34728dff53"
+  },
+  "tcl-tclreadline_2.3.8-2build2_amd64.deb": {
+    "source": "pool/universe/t/tclreadline/tcl-tclreadline_2.3.8-2build2_amd64.deb",
+    "sha256": "7f61dca1a7f55c445babfd2c718ff5359de8a61288125089c1c8a9e788c11f00"
+  }
+}

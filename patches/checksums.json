@@ -1,9 +1,9 @@
 {
-  "patches/xiangshan/0001-integrate-vdot.patch": "d93c3c465bcee784fb3e9172729941e5f7409c7deb21e76d00eda427163af3c3",
-  "patches/xiangshan/0002-quiet-performance-debug.patch": "28329410b9673406be6668aa12d6b941ef2a5cacab62bddc363c16912e772c98",
-  "patches/nemu/0001-add-vdot-reference.patch": "ed17b42086dcbca4334b874bf90dd7973b5c3825366b159f135b1e6f15b26cf1",
-  "patches/nemu/0002-normalize-vector-store-events.patch": "a8ee9fab29efba248aa038dd6e0fff9608aafbea42f0f442a8c23febe2b732b7",
+  "patches/xiangshan/0001-integrate-vdot.patch": "825cfb354c172d0996114e6bc052d9a8c04a91ef93e8f63617756d2cb1c0e72a",
+  "patches/xiangshan/0002-quiet-performance-debug.patch": "fba647da7fa9035cf34b342843ab685f0261642703ef60c4dad2cb8d6947518b",
+  "patches/nemu/0001-add-vdot-reference.patch": "8bd7608f1bf10547d5ec40c12b0b80902c4e23d68701f9dbc361056ca3725447",
+  "patches/nemu/0002-normalize-vector-store-events.patch": "fa824d35cc5a6c966dac39390892c8cf4d7b758e506bbfaebb6fc3bd9dc37858",
   "patches/nexus-am/0001-add-vdot-applications.patch": "a11ba85c6237332bf106ad1251c792facfad9e77eddee62b06419ac2122f5cb2",
-  "patches/rocket-chip/0001-define-vdot-encoding.patch": "00d4db15d935f494ee64e23988f2e1badc323e22a52d024f3b48b6174b7e76eb",
-  "patches/yunsuan/0001-add-eight-element-dot-unit.patch": "fde3efb90e5827c195240f9b77706174951b495571d70ddbaaf89f992c0811d9"
+  "patches/rocket-chip/0001-define-vdot-encoding.patch": "596efb704c0bf75bee5239cf587ea14a804b3f5f8010c2edd799a1ef53e991f7",
+  "patches/yunsuan/0001-add-eight-element-dot-unit.patch": "9d7808de146663bd13c12857c4059ec05a02f58546dd92b02b2cf84ada37e388"
 }

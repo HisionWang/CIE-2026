@@ -19,6 +19,7 @@ from unittest.mock import patch
 ROOT = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(ROOT / "scripts"))
 import analyze
+import artifacts
 import apply_patches
 import build as builder
 import common
@@ -70,7 +71,8 @@ class SubmissionTests(unittest.TestCase):
         paths = {path.relative_to(ROOT) for path in submission_package.selected_files()}
         self.assertTrue({Path("README.md"), Path("deps.lock.json"),
                          Path("docs/STAGE3_REPORT.md"), Path("docs/SUBMISSION.md"),
-                         Path("scripts/run.py")} <= paths)
+                         Path("scripts/run.py"), Path("physical/route.tcl"),
+                         Path("tests/target/gemv_asm.S")} <= paths)
         forbidden = {".git", ".deps", ".build", ".venv", "results", "dist", "__pycache__"}
         self.assertTrue(all(not forbidden.intersection(path.parts) for path in paths))
         removed = {
@@ -86,15 +88,17 @@ class SubmissionTests(unittest.TestCase):
             results = root / "results"
             results.mkdir()
             (root / "README.md").write_text("fixture\n")
-            reference = ROOT / "reference-results/stage3"
+            reference = ROOT / "reference-results/optimized/fast"
             for name in analyze.RESULT_FILES:
                 shutil.copy2(reference / name, results / name)
+            (results / "metrics.json").write_text("stale")
             (results / "unused.vcd").write_text("unused\n")
             (results / "unrelated.log").write_text("ABORT\n")
             with patch.multiple(submission_package, ROOT=root, RESULTS=results,
                                 TOP_FILES=("README.md",), TOP_DIRS=()):
                 paths = {path.relative_to(root)
                          for path in submission_package.selected_files(with_results=True)}
+            self.assertEqual(json.loads((results / "metrics.json").read_text())["architecture"], "fast")
             self.assertEqual(paths, {Path("README.md")} |
                              {Path("results") / name for name in analyze.RESULT_FILES})
 
@@ -231,10 +235,10 @@ class BuildTests(unittest.TestCase):
                     build / "hello-identity.json",
                     dict(team_name="fixture", ip_address="192.0.2.1"))
                 self.assertEqual([call.args[2] for call in images.call_args_list],
-                                 list(common.APP_IMAGES))
+                                 list(common.BASE_IMAGES))
                 modes = [arg for call in commands.call_args_list for arg in call.args[0]
                          if isinstance(arg, str) and arg.startswith("MODE=")]
-                self.assertEqual(modes, ["MODE=regression", "MODE=latency"])
+                self.assertEqual(modes, [f"MODE={k}" for k in common.APP_IMAGES[2:]])
                 hello = next(call.args[0] for call in commands.call_args_list
                              if call.kwargs.get("cwd") == builder.AM / "apps/hello_stage1")
                 self.assertIn("--what-if=hello_stage1.c", hello)
@@ -304,15 +308,57 @@ class BuildTests(unittest.TestCase):
                         os.environ.pop("EMU_TRACE", None)
                     else:
                         os.environ["EMU_TRACE"] = trace
-                    with patch.object(builder, "EMU", emulator):
-                        with patch.object(builder, "run") as command:
-                            builder.build_emu()
+                    folder = Path(directory)
+                    with patch.multiple(builder, EMU=emulator, BUILD=folder, XS=folder), \
+                            patch.object(builder, "rtl_identity", return_value={}), \
+                            patch.object(builder, "run") as command:
+                        command.return_value.stdout = (
+                            f"VDOT_ARCH={common.architecture()} VDOT_WAKEUP={common.wakeup()}")
+                        builder.build_emu()
                     self.assertIn(f"EMU_TRACE={trace or '0'}", command.call_args.args[0])
+                    self.assertEqual(command.call_args.kwargs["env"]["VDOT_ARCH"], common.architecture())
+
+    def test_wrong_architecture_cannot_be_reused(self):
+        info = dict(source=artifacts.source_id("emu"), architecture="shared")
+        with patch.object(artifacts, "record", return_value=info), \
+                patch.dict(os.environ, VDOT_ARCH="fast"):
+            with self.assertRaisesRegex(RuntimeError, "Architecture changed"):
+                artifacts.validate_build("emu")
+
+    def test_rtl_signatures_inspect_instantiations(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            here = Path(tmp)
+            for name in ("VDot64b", "VDotFold"):
+                (here / f"{name}.sv").write_text(f"module {name}; endmodule\n")
+            (here / "VIAluFix.sv").write_text("VDot64b dot ( );\n")
+            (here / "VIMacU.sv").write_text("VDotFold fold ( );\n")
+            (here / "Scheduler_2.sv").write_text("module Scheduler_2; endmodule\n")
+            bypass = here / "BypassNetwork.sv"
+            enabled = ("bypass2DataVec_REG\n" + "".join(
+                f"io_fromDataPath_vf_{i}_0_bits_exuSources_0\n" for i in (0, 1)))
+            bypass.write_text(enabled)
+            with patch.dict(os.environ, VDOT_WAKEUP="1"):
+                self.assertIn("VDot64b", artifacts.rtl_identity(here, "fast"))
+                bypass.write_text(enabled + "io_fromDataPath_vf_2_0_bits_exuSources_0\n")
+                with self.assertRaisesRegex(RuntimeError, "topology"):
+                    artifacts.rtl_identity(here, "fast")
+            with patch.dict(os.environ, VDOT_WAKEUP="0"):
+                with self.assertRaisesRegex(RuntimeError, "WAKEUP"):
+                    artifacts.rtl_identity(here, "fast")
+                bypass.write_text("module BypassNetwork; endmodule\n")
+                self.assertIn("BypassNetwork", artifacts.rtl_identity(here, "fast"))
+            for other in ("pipe", "shared"):
+                with self.assertRaisesRegex(RuntimeError, "inconsistent"):
+                    artifacts.rtl_identity(here, other)
+            # An old module file alone cannot satisfy the architecture check.
+            (here / "VIAluFix.sv").write_text("// VDot64b dot ( );\n")
+            with self.assertRaisesRegex(RuntimeError, "inconsistent"):
+                artifacts.rtl_identity(here, "fast")
 
 
 class SimulationTests(unittest.TestCase):
     def good_log(self):
-        return (f"Difftest enabled.\nThe reference model is {simulation.REF}\n"
+        return (f"The image is /test/existing.bin\nDifftest enabled.\nThe reference model is {simulation.REF}\n"
                 "HIT GOOD TRAP\nPASS=5 FAIL=0\n")
 
     def test_only_normal_reference_is_used_without_waveform_capture(self):
@@ -343,23 +389,25 @@ class SimulationTests(unittest.TestCase):
             stack.enter_context(patch.object(simulation, "check_sources"))
             stack.enter_context(patch.object(simulation, "sha256", return_value="0" * 64))
             stack.enter_context(patch.object(simulation, "write_json"))
-            stack.enter_context(patch.object(simulation, "run", return_value=
-                subprocess.CompletedProcess([], 0, stdout=
-                    "NEMU_UNIT PASS random=2048 illegal=9 store_abi=168")))
+            stack.enter_context(patch.object(simulation, "validate_build", return_value={}))
+            stack.enter_context(patch.dict(os.environ, SIM_JOBS="1"))
+            units = stack.enter_context(patch.object(simulation, "unit", side_effect=[
+                "nemu_unit.log", "nemu_gemv.log"]))
             child = stack.enter_context(patch.object(simulation, "simulate"))
             stack.enter_context(redirect_stdout(io.StringIO()))
             simulation.main()
+        self.assertEqual([c.args[0] for c in units.call_args_list], ["test_nemu.py", "test_gemv.py"])
         self.assertEqual([call.args[0] for call in child.call_args_list],
                          list(common.APP_IMAGES))
 
 
-class LogTests(unittest.TestCase):
+class LegacyLogTests(unittest.TestCase):
     def setUp(self):
         self.temp = tempfile.TemporaryDirectory()
         self.addCleanup(self.temp.cleanup)
         self.here = Path(self.temp.name)
         reference = ROOT / "reference-results/stage3"
-        for name in (*analyze.POSITIVE_LOGS, "nemu_unit.log"):
+        for name in (*analyze.LEGACY_LOGS, "nemu_unit.log"):
             shutil.copy2(reference / name, self.here / name)
 
     def change(self, name, before, after):
@@ -369,7 +417,7 @@ class LogTests(unittest.TestCase):
         path.write_text(text.replace(before, after, 1))
 
     def test_real_recordings(self):
-        rows, overhead = analyze.validate_logs(self.here)
+        rows, overhead = analyze.validate_logs(self.here, legacy=True)
         metrics = analyze.summarize(rows, overhead)
         self.assertEqual(metrics["slope_speedup_median"], 3.5)
         self.assertEqual(len(rows), 21)
@@ -377,39 +425,39 @@ class LogTests(unittest.TestCase):
     def test_instruction_boundary_drift_rejected(self):
         self.change("latency_serialized.log", "413,173,74,26", "413,173,75,26")
         with self.assertRaisesRegex(RuntimeError, "Retirement boundary drift"):
-            analyze.validate_logs(self.here)
+            analyze.validate_logs(self.here, legacy=True)
 
     def test_missing_sample_rejected(self):
         self.change("latency_serialized.log", "LAT,6,256,", "IGNORED,6,256,")
         with self.assertRaisesRegex(RuntimeError, "Expected 21"):
-            analyze.validate_logs(self.here)
+            analyze.validate_logs(self.here, legacy=True)
 
     def test_false_good_trap_rejected(self):
         self.change("stage3_regression.log", "STAGE3 PASS", "STAGE3 PASS\nABORT")
-        with self.assertRaisesRegex(RuntimeError, "Failure marker"):
-            analyze.validate_logs(self.here)
+        with self.assertRaisesRegex(RuntimeError, "failure marker"):
+            analyze.validate_logs(self.here, legacy=True)
 
     def test_disabled_difftest_rejected(self):
         self.change("existing_five_cases.log", "Difftest enabled.", "Difftest disabled.")
-        with self.assertRaisesRegex(RuntimeError, "Missing real DiffTest"):
-            analyze.validate_logs(self.here)
+        with self.assertRaisesRegex(RuntimeError, "failure marker"):
+            analyze.validate_logs(self.here, legacy=True)
 
     def test_reference_mismatch_rejected(self):
         self.change("stage3_regression.log", "The reference model is ",
                     "The reference model is incorrect-")
         with self.assertRaisesRegex(RuntimeError, "different reference"):
-            analyze.validate_logs(self.here)
+            analyze.validate_logs(self.here, legacy=True)
 
     def test_wrong_numerical_result_rejected(self):
         self.change("latency_serialized.log", "74,26,36,36,36", "74,26,36,37,36")
         with self.assertRaisesRegex(RuntimeError, "Different numerical"):
-            analyze.validate_logs(self.here)
+            analyze.validate_logs(self.here, legacy=True)
 
     def test_analysis_writes_only_statistics_and_needs_only_core_logs(self):
         with redirect_stdout(io.StringIO()):
-            metrics = analyze.analyze(self.here)
+            metrics = analyze.analyze(self.here, legacy=True)
         self.assertEqual(metrics["slope_speedup_median"], 3.5)
-        expected = {*analyze.POSITIVE_LOGS, "nemu_unit.log",
+        expected = {*analyze.LEGACY_LOGS, "nemu_unit.log",
                     "latency.csv", "metrics.json", "metrics_table.md"}
         self.assertEqual({path.name for path in self.here.iterdir()}, expected)
 

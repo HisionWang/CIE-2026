@@ -64,22 +64,14 @@ vse8.v   v5, (out)
 3. 现有重命名、派发、发射路径提供两个向量源，进入 `VIAluFix`。
 4. `VecDataSplitModule` 把 128 位操作数分成两个 64 位分块；
    原有 `VIntFixpAlu64b` 完成 byte lane 加法。
-5. 输出级 `outIsVdot=0`，选择 `normalVd`；MGU 按 mask/tail/vstart
+5. 普通加法输出经 MGU 按 mask/tail/vstart
    合并，完成完整向量写回。
 6. `vse8.v` 只存有效八个 byte，程序打印向量加法结果。
 
 `ta` 下不要求高 64 位为零，不能把普通 vadd 的 tail 行为误当作
 vdot 的强制零扩展。
 
-`make stage2` 运行正常差分测试并记录向量加法结果，不采集波形。
-需要手动采集阶段一波形时，先执行 `EMU_TRACE=1 make emu`，
-再使用仿真器的 `--dump-wave --wave-path` 参数运行基础测试镜像，
-在波形查看器中检查输入、输出和握手。VCD 时间单位不代表物理延迟。
-
-参考记录中，vadd 在周期 1633 接收输入，1634 输出正确结果，
-内部 `fuOpType=0x040`，输入和输出握手均通过检查：
-
-![vadd 执行波形](../reference-results/stage3/vadd_waveform.png)
+运行 `make stage2` 检查程序结果。另用 `make events` 对生成的两个父执行单元绑定只读探针，核对握手、两个源、模式、标签、物理目标与三份结果副本。[优化版采样波形](../reference-results/optimized/fast/events/existing/vadd.vcd) 可用 GTKWave 打开，刻度表示上升沿采样序号，每个显示单位对应一个采样周期。原始采样为同目录下的 `add13.csv.gz` 和 `add15.csv.gz`，字段定义见 [waveform.py](../scripts/waveform.py)。波形中没有插补周期内的跳变。历史截图保留在 [stage3](../reference-results/stage3/vadd_waveform.png)。
 
 ## 3. vdot.vv 语义、编码和范围
 
@@ -105,42 +97,7 @@ vd[127:32] = 0;
 
 ## 4. 微架构与 RTL
 
-```text
-custom-0 + isVdot
-    -> VecDecoder: vialuF / vdot_vv / VEC_VVV
-    -> existing rename / dispatch / issue
-    -> VIAluFix source split, low 64 bits
-    -> VDot64b: 8 signed multipliers + widened sum + output register
-    -> Cat(96'b0, result32), aligned output control
-    -> existing MGU, e32 output element width
-    -> existing 128-bit vector writeback
-```
-
-内部 opcode 为 56，signed VVV 格式下 `fuOpType=0x078`。
-点积运算在 yunsuan 的独立 `VDot64b` 中完成：
-
-```scala
-val products = Seq.tabulate(8) { i =>
-  val a = io.vs1(8 * i + 7, 8 * i).asSInt
-  val b = io.vs2(8 * i + 7, 8 * i).asSInt
-  (a * b).pad(32)
-}
-val sum = products.reduce(_ +& _)
-io.vd := RegEnable(sum.asUInt, io.fire)
-```
-
-只实例化一个点积单元。普通 ALU 仍使用原路径；
-输出选择依赖延迟对齐的 `outCtrl`，不使用输入级指令控制写回。
-一级寄存器与现有 `CertainLatency(1)` 一致。
-没有新增 FuType、issue queue、dispatch 端口或写回端口。
-
-具体交付为 XiangShan、yunsuan、rocket-chip 的三个功能补丁。
-应用后可直接审阅 `.deps/xs-env/XiangShan` 中实际 Chisel 源码，
-RTL 构建生成 `build/rtl/SimTop.sv`。
-
-MGU 保持上游实现。高位清零由上述调用约定下的数据布局和完整写回
-保证。验证范围限定于所述 vl、mask、LMUL 和 vstart 配置；
-阶段三非法配置测试覆盖 NEMU 的拒绝行为，不覆盖 RTL 的全部异常路径。
+默认 fast 使用两条原有向量 ALU 通路，每条各含一个低 64 位点积核。单个核把八路有符号乘法的部分积共同压缩，经过一级输出寄存器，用对齐后的控制选择 128 位覆盖写。另有两拍专用流水和复用原 MAC 的方案。三种实现共用编码和 NEMU。详见[微架构](ARCHITECTURE.md)与[指令接入及异常处理](ADD_INSTRUCTION.md)。
 
 ## 5. 基础功能测试
 
@@ -150,7 +107,7 @@ make stage2
 
 基础功能测试启用 RTL/NEMU DiffTest，参考库由构建脚本生成。
 阶段一、二截图记录部署与基础运行；协同验收以 `results/` 日志及
-[阶段三参考记录](../reference-results/stage3/) 为准。
+[优化版差分记录](../reference-results/optimized/fast/) 为准。
 
 | 用例 | 输入摘要 | 期望低 32 位 |
 | --- | --- | ---: |
@@ -167,4 +124,3 @@ make stage2
 [阶段三报告](STAGE3_REPORT.md)。
 
 ![基础功能测试](../reference-results/stage1-2/screenshots/10_vdot_test_pass.png)
-

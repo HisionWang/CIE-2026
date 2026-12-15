@@ -10,16 +10,30 @@ from common import ROOT, load_lock, require, write_json
 
 
 XS_FILES = [
-    "src/main/scala/xiangshan/backend/decode/Instructions.scala",
+    "src/main/scala/xiangshan/backend/datapath/BypassNetwork.scala",
+    "src/main/scala/xiangshan/backend/Bundles.scala",
+    "src/main/scala/xiangshan/backend/exu/ExeUnit.scala",
+    "src/main/scala/xiangshan/backend/fu/wrapper/CSR.scala",
+    "src/main/scala/xiangshan/backend/issue/IssueQueue.scala",
+    "src/main/scala/xiangshan/backend/rob/ExceptionGen.scala",
+    "src/main/scala/xiangshan/backend/rob/Rob.scala",
+    "src/main/scala/xiangshan/backend/rob/RobBundles.scala",
+    "src/main/scala/xiangshan/backend/decode/DecodeUnit.scala",
     "src/main/scala/xiangshan/backend/decode/VecDecoder.scala",
+    "src/main/scala/xiangshan/backend/decode/VecExceptionGen.scala",
     "src/main/scala/xiangshan/backend/decode/isa/bitfield/RiscvInst.scala",
+    "src/main/scala/xiangshan/backend/fu/wrapper/VDotConfig.scala",
     "src/main/scala/xiangshan/backend/fu/wrapper/VIAluFix.scala",
+    "src/main/scala/xiangshan/backend/fu/wrapper/VIMacU.scala",
 ]
 YUN_FILES = [
     "src/main/scala/yunsuan/encoding/Opcode/VialuOpcode.scala",
+    "src/main/scala/yunsuan/encoding/Opcode/VimacOpcode.scala",
     "src/main/scala/yunsuan/package.scala",
     "src/main/scala/yunsuan/vector/VectorALU/VAluDecode.scala",
     "src/main/scala/yunsuan/vector/VectorALU/VDot64b.scala",
+    "src/main/scala/yunsuan/vector/VectorALU/EmitVDot.scala",
+    "src/main/scala/yunsuan/vector/vectorIMAC/VIMac64b.scala",
 ]
 NEMU_FILES = [
     "src/isa/riscv64/include/isa-all-instr.h",
@@ -56,19 +70,25 @@ def main():
         checkout = source / repo["path"]
         expected[repo["name"]] = {}
         for patch_name, files in zip(repo["patches"], jobs[repo["name"]], strict=True):
-            if repo["name"] == "nexus-am":
-                chunks = []
-                for name in files:
-                    proc = subprocess.run(
-                        ["git", "diff", "--no-index", "--", "/dev/null", name],
-                        cwd=checkout, stdout=subprocess.PIPE, stderr=subprocess.PIPE)
-                    require(proc.returncode == 1, f"Cannot export new source {name}")
-                    chunks.append(proc.stdout)
-                content = b"".join(chunks)
-            else:
-                content = subprocess.check_output(
-                    ["git", "diff", "--binary", repo["commit"], "--", *files],
-                    cwd=checkout)
+            # git diff <commit> omits untracked new files (including Chisel
+            # sources). Do not require git add or mutate the user's index.
+            existing = subprocess.check_output(
+                ["git", "ls-tree", "-r", "--name-only", repo["commit"], "--", *files],
+                cwd=checkout, text=True).splitlines()
+            chunks = []
+            if existing:
+                chunks.append(subprocess.check_output(
+                    ["git", "-c", "diff.suppressBlankEmpty=true", "diff", "--binary", repo["commit"], "--", *existing],
+                    cwd=checkout))
+            for name in files:
+                if name in existing:
+                    continue
+                proc = subprocess.run(
+                    ["git", "diff", "--no-index", "--", "/dev/null", name],
+                    cwd=checkout, stdout=subprocess.PIPE, stderr=subprocess.PIPE)
+                require(proc.returncode == 1, f"Cannot export new source {name}")
+                chunks.append(proc.stdout)
+            content = b"".join(chunks)
             require(content, f"Empty patch: {patch_name}")
             path = ROOT / patch_name
             path.parent.mkdir(parents=True, exist_ok=True)

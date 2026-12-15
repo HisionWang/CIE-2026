@@ -1,0 +1,18 @@
+{
+  "original": "b1f526c10878ec4fea82131926af754c088252fe497ac3659de13aec998ead21",
+  "commit": "73a06ac2efbdbb873dfa9d5b33f08ad5b7941dd7",
+  "reference": "/nfs/home/wanghao/myWork/CIE-2026/.build/soc/fast/meta/original/xs-env/NEMU/build/riscv64-nemu-interpreter-so",
+  "files": {
+    "emu": "d0fcb070302e9aa30a398e2cd6cedac69b5850124587b550745be615b072e91d",
+    "riscv64-nemu-interpreter-so": "c59173e02e23e1614dd5f5164e0a256a455f3420de609f3d99576f3b69dd274d",
+    "boot.bin": "fea548655a8b6eecacace83e2f4380a18b8aa83bce964c8aae4cffbe2f5a9724",
+    "latency.bin": "79aa054094fc9fcad7858394cfb22c62b3c8f44adbc08637d405cf6f1278b5a0",
+    "throughput.bin": "a345c39d97f742caa6b341be0dfdd3021d1ca6009597d68174eeca852842d180",
+    "sweep.bin": "543820f08ea4dc0cd2ccbca286c3a2821ac33c043bf397d275f5117259272f13"
+  },
+  "logs": {
+    "latency_serialized.log": "a6133facda2a44e567981c342be00d6fc72644a88154ec52b3b036a2f10ec268",
+    "throughput.log": "f758479732a885c1e6cad219040c61ce6e0831c86cd673388170a48fbd89a7e5",
+    "sweep.log": "efbbabd8c139daa02b0375fe1cb39cdcc162ac1b2e9ad8667f0aa3dc5b0c1f6a"
+  }
+}

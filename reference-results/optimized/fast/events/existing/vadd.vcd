@@ -1,0 +1,94 @@
+$comment Rising edge samples. 1 ns = 1 tick for display only. $end
+$timescale 1 ns $end
+$scope module ExeUnit_13 $end
+$var wire 1 p13_0 io_in_valid $end
+$var wire 1 p13_1 io_in_ready $end
+$var wire 7 p13_2 in_rob_epoch_times_48_plus_index [6:0] $end
+$var wire 8 p13_3 io_in_bits_pdest [7:0] $end
+$var wire 35 p13_4 io_in_bits_fuType [34:0] $end
+$var wire 9 p13_5 io_in_bits_fuOpType [8:0] $end
+$var wire 2 p13_6 io_in_bits_vpu_vsew [1:0] $end
+$var wire 8 p13_7 src4_low8_vl [7:0] $end
+$var wire 128 p13_8 io_in_bits_src_0 [127:0] $end
+$var wire 128 p13_9 io_in_bits_src_1 [127:0] $end
+$var wire 1 p13_10 io_out_valid $end
+$var wire 1 p13_11 io_out_ready $end
+$var wire 7 p13_12 out_rob_epoch_times_48_plus_index [6:0] $end
+$var wire 8 p13_13 io_out_bits_pdest [7:0] $end
+$var wire 128 p13_14 io_out_bits_data_0 [127:0] $end
+$var wire 1 p13_15 all_data_copies_equal $end
+$upscope $end
+$scope module ExeUnit_15 $end
+$var wire 1 p15_0 io_in_valid $end
+$var wire 1 p15_1 io_in_ready $end
+$var wire 7 p15_2 in_rob_epoch_times_48_plus_index [6:0] $end
+$var wire 8 p15_3 io_in_bits_pdest [7:0] $end
+$var wire 35 p15_4 io_in_bits_fuType [34:0] $end
+$var wire 9 p15_5 io_in_bits_fuOpType [8:0] $end
+$var wire 2 p15_6 io_in_bits_vpu_vsew [1:0] $end
+$var wire 8 p15_7 src4_low8_vl [7:0] $end
+$var wire 128 p15_8 io_in_bits_src_0 [127:0] $end
+$var wire 128 p15_9 io_in_bits_src_1 [127:0] $end
+$var wire 1 p15_10 io_out_valid $end
+$var wire 1 p15_11 io_out_ready $end
+$var wire 7 p15_12 out_rob_epoch_times_48_plus_index [6:0] $end
+$var wire 8 p15_13 io_out_bits_pdest [7:0] $end
+$var wire 128 p15_14 io_out_bits_data_0 [127:0] $end
+$var wire 1 p15_15 all_data_copies_equal $end
+$upscope $end
+$enddefinitions $end
+#52
+0p13_0
+1p13_1
+b1110 p13_2
+b11011111 p13_3
+b111000110111100100100100000001011 p13_4
+b110100011 p13_5
+b10 p13_6
+b0 p13_7
+b0 p13_8
+b0 p13_9
+0p13_10
+1p13_11
+b0 p13_12
+b0 p13_13
+b0 p13_14
+1p13_15
+0p15_0
+1p15_1
+b1110 p15_2
+b11101 p15_3
+b10100001110001100000001000110010010 p15_4
+b111011011 p15_5
+b10 p15_6
+b0 p15_7
+b0 p15_8
+b0 p15_9
+0p15_10
+1p15_11
+b0 p15_12
+b0 p15_13
+b0 p15_14
+1p15_15
+#1687
+1p15_0
+b1001 p15_2
+b110011 p15_3
+b10000000000000000000 p15_4
+b1000000 p15_5
+b0 p15_6
+b1000 p15_7
+b11111111111111111111111111111111111111111111111111111111111111110000100000000111000001100000010100000100000000110000001000000001 p15_8
+b11111111111111111111111111111111111111111111111111111111111111110000100000000111000001100000010100000100000000110000001000000001 p15_9
+#1688
+0p15_0
+1p15_10
+b1001 p15_12
+b110011 p15_13
+b11111111111111111111111111111111111111111111111111111111111111110001000000001110000011000000101000001000000001100000010000000010 p15_14
+#1689
+0p15_10
+b0 p15_12
+b0 p15_13
+b0 p15_14
+#4999

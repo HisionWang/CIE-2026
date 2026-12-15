@@ -1,0 +1,18 @@
+strash
+balance
+rewrite
+refactor
+balance
+rewrite
+rewrite -z
+balance
+refactor -z
+rewrite -z
+balance
+&get -n
+&nf -D {delay}
+&put
+buffer
+upsize -D {delay}
+dnsize -D {delay}
+stime -p

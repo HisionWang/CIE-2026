@@ -13,6 +13,7 @@ def main():
              "flex", "bison", "pkg-config", cross + "gcc", cross + "objcopy",
              cross + "objdump", cross + "ld", cross + "ar")
     versions = {}
+    BUILD.mkdir(parents=True, exist_ok=True)
     for tool in tools:
         path = shutil.which(tool)
         require(path is not None, f"Missing tool: {tool}; see docs/REPRODUCE.md")
@@ -20,7 +21,7 @@ def main():
             command = [tool, "-version"]
         else:
             command = [tool, "--version"]
-        proc = run(command, cwd=XS if XS.is_dir() else BUILD.parent)
+        proc = run(command, cwd=XS if XS.is_dir() else BUILD)
         versions[tool] = dict(path=path, version=proc.stdout.splitlines()[0])
     write_json(BUILD / "tools.json", versions)
     print("DOCTOR PASS")

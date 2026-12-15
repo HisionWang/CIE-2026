@@ -1,0 +1,4 @@
+Physical work directory: /nfs/home/wanghao/myWork/CIE-2026/.build/chip/shared/meta/physical/fu-route-shared-fv98kqvp
+SOURCE CHECK PASS repositories=24
+VIAluFix nangate45 TT mapped: setup=348.212 ps hold=-129.697 ps violations=0 area=50878.352 um^2
+VIMacU nangate45 TT mapped: setup=1728.618 ps hold=-129.697 ps violations=0 area=82450.158 um^2

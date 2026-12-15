@@ -1,0 +1,61 @@
+{
+  "commit": "73a06ac2efbdbb873dfa9d5b33f08ad5b7941dd7",
+  "modules": {
+    "VIAluFix": {
+      "VIAluFix": "af9facef3e74328d40189e390393fdfdea7e1a4f49daa59d057ebe17919e7319",
+      "VIAluSrcTypeModule": "a250f4752df354cc48ded5eb1f21da7788a5bd6d3a9df8d9cf9dabe64e401101",
+      "VecDataSplitModule": "f757b9ef5de4a94c2f4f7798d59487540674fb156a163af32db91a909a0247a6",
+      "VIntFixpAlu64b": "0b01238c1d40fc0b0a9c42db4f79971fd7567b1aba43956a41ed7f17ec03d03b",
+      "VIntAdder64b": "31407abe8bc08be3ea242035a73ea23fad25c02b844b5c75e67734acafc6f50d",
+      "VIntMisc64b": "73d52cce376b554f1929cc5f1c972525289d50e4c875563723d405650c087804",
+      "CLZ_7": "b21bf1dd711de9d6af4d27d9d4326c5bd1cd0f1533dacb3fec376a3ba18288d8",
+      "CLZ_9": "3c93721a64a74249d4e1c28cd9fa358d97ceeefe3abed6e749b8d77885442559",
+      "CLZ_6": "ab095493c436051952c4488367d5a749cbef0760a0bd673063fd5fa660c870dc",
+      "CLZ_11": "98878e2e1c025226f43935056abd7a9b985d4ce20ed32519018b39bbeaf88417",
+      "VFixPoint64b": "3918da8b45fe7f9483684ee58b9afb5a051e3b59f22c7bffdb1d69af3d08c912",
+      "Adder_chain_rnd": "61d8c8dde83749f724bbd7839b7a4844021ecd3bbfe2e92a9d11a27b84eef1f4",
+      "VDot64b": "4d965c2c2087d53a453306b50472571af90defbe2447e1d0825f1116f40d25c8",
+      "Mgu": "cd54eeeed6220215c40493877ebe52efc04c3f9785f702cf646aa8789fdbf10c",
+      "ByteMaskTailGen": "effbf95047e8c37d4f1533e5920e5f518574015e5c2c9df9186be5116209a506",
+      "UIntToContLow1s": "1196c703297a97a4a1888870be786b96439b7221d0fe7ab8a015169ab7e0bb49",
+      "UIntToContLow0s": "fc473dde42be7e2c0d114d7727c54e7414b753eca85f70de0ccf5de864f42e97",
+      "MaskExtractor": "8085f1d0ce0e90fd783e62e4663dbcd84ce2b8d28ab1628d5f18927b4c5e7adf",
+      "Mgtu": "6be31ed4c0ecd41b493272f96eedb84470a07e25ab5011fe87f719768535d5e0"
+    },
+    "VIMacU": {
+      "VIMacU": "1e0bb282f8a8d8c3500082ef2d53b5fb70e0d74f95a220d0572186038059b6d8",
+      "VIMacSrcTypeModule": "a01995c786140816124f63cecdc4cc39202ea95141547182c65c6d63285ee268",
+      "VecDataSplitModule": "f757b9ef5de4a94c2f4f7798d59487540674fb156a163af32db91a909a0247a6",
+      "VIMac64b": "2469f361e1168eae8750602f99e57a60a98cd5c00012750737a5089e6ee0cf7c",
+      "Mgu": "cd54eeeed6220215c40493877ebe52efc04c3f9785f702cf646aa8789fdbf10c",
+      "ByteMaskTailGen": "effbf95047e8c37d4f1533e5920e5f518574015e5c2c9df9186be5116209a506",
+      "UIntToContLow1s": "1196c703297a97a4a1888870be786b96439b7221d0fe7ab8a015169ab7e0bb49",
+      "UIntToContLow0s": "fc473dde42be7e2c0d114d7727c54e7414b753eca85f70de0ccf5de864f42e97",
+      "MaskExtractor": "8085f1d0ce0e90fd783e62e4663dbcd84ce2b8d28ab1628d5f18927b4c5e7adf"
+    }
+  },
+  "sources": {
+    "XiangShan": {
+      "src/main/scala/xiangshan/backend/decode/Instructions.scala": "cfcf07037c55e5d830a0face164b64f56db4b914f08d0b7e7d127c107ea21ad7",
+      "src/main/scala/xiangshan/backend/decode/VecDecoder.scala": "82dc7ae75ab65e93a02c168c6d11521f6c0b5f918eba9aa18543d29e7c6c73ad",
+      "src/main/scala/xiangshan/backend/decode/isa/bitfield/RiscvInst.scala": "8629a6f4011df9c234aafaa8bdc15ccc8e24832de1d1819d3981428f52ded323",
+      "src/main/scala/xiangshan/backend/fu/wrapper/VIAluFix.scala": "4957e79ebc76a62a4addd77659464bef324f7d882b866f2fc80ad4c02a96fe6c",
+      "src/main/scala/xiangshan/Parameters.scala": "383f1960450564180ad51a3e5c95ad22ace3c71924b083d561cc1d4712210df9"
+    },
+    "rocket-chip": {
+      "src/main/scala/rocket/Instructions.scala": "60d1e99442332f246fde55ff4e7f82e9c4f83c0f537390a7e75ca519a0422faf"
+    },
+    "yunsuan": {
+      "src/main/scala/yunsuan/encoding/Opcode/VialuOpcode.scala": "626fdca6695b89ac66403f9db77c44677962091cf9917c50b813c7953e64bc73",
+      "src/main/scala/yunsuan/package.scala": "4cc5ee0f3dc45a3ec3a999ac65039f0224e235a22cd64224ed181b5214a09dee",
+      "src/main/scala/yunsuan/vector/VectorALU/VAluDecode.scala": "255561ae8de933e7705f8bd1383e8795981877ed2f11ccf9a4558917e1289607",
+      "src/main/scala/yunsuan/vector/VectorALU/VDot64b.scala": "534da3ef92d32da55718dc8ede54411971cd0db622cb8d3550dc4622fc1fb87a"
+    },
+    "NEMU": {
+      "src/isa/riscv64/include/isa-all-instr.h": "14d866d3b6424556bae995e8881ae586cca024c84f6d227c08fe655fd5a210d8",
+      "src/isa/riscv64/instr/decode.c": "e59c8445560cd37d6b967f86e005fae5b752041d869545ab8f523aa19dc24a43",
+      "src/isa/riscv64/instr/rvv/vcompute.h": "53b524f2729d21118162673e4747e813d0f3572ca23c914aca7264bd43ef331b",
+      "src/memory/paddr.c": "09a3aaa127d148cd508fef6862d25e6c841134c51592271aee2829b2dfbe31ea"
+    }
+  }
+}

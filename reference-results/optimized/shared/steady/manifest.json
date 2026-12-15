@@ -1,0 +1,18 @@
+{
+  "inputs": {
+    "scripts/steady.py": "66af542a738c6b7fda34490967b31cd0d1f52985c48c0093e130805d46a11278",
+    "tests/steady/Makefile": "c0ad69f341541ca82b9de63c7c850d7d13fee960f61420a059776877ed3d4172",
+    "tests/steady/main.c": "7f0fc92900f765c1052a7a164792f97f0ba7b4bc0d61cb1867d7c36a41e3341a",
+    "tests/steady/loop.S": "fbf1949708ead09571443aba67007c3f92357853151f92dc9463aae2d9029dca",
+    "tests/target/common.h": "226a987e9e957241e6914592b6e44f4e072c4873b224bfb88c926ac6d01ecb5e",
+    "tests/target/sweep_asm.S": "910b91e8797e326b735491ab048f85a95b0857b31eb71468b095b9754a2a263f"
+  },
+  "core": {
+    "emu": "e2c7d40024e24a7e0cb50d5d0892ec86faad2addd6b35b9f5f2793be719ad78f",
+    "riscv64-nemu-interpreter-so": "49bd0277d674df8b2f4203a38a21ee192a10af2e7bcf8c481c8e52ae623fd822",
+    "boot.bin": "fea548655a8b6eecacace83e2f4380a18b8aa83bce964c8aae4cffbe2f5a9724"
+  },
+  "image": "828b146830631b28d166968341824cee452252e5fac19c7ab2a25a3e9d3a057f",
+  "fixture": "6cba4136c049e0d2cc41fe0c827fde770a0de78f65554fd562e512c81cfc828d",
+  "log": "5d27fef5758e23d61e94e037c6f1667a7983f6709b08a83a0d729131cb05e18e"
+}

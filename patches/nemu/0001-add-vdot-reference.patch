@@ -1,54 +1,62 @@
 diff --git a/src/isa/riscv64/include/isa-all-instr.h b/src/isa/riscv64/include/isa-all-instr.h
-index 2f18ca17..2a2f362e 100644
+index 2f18ca17..28dc5307 100644
 --- a/src/isa/riscv64/include/isa-all-instr.h
 +++ b/src/isa/riscv64/include/isa-all-instr.h
 @@ -155,6 +155,7 @@
- 
+
  #ifdef CONFIG_RVV
  #define VECTOR_INSTR_TERNARY(f) \
-+  f(vdot_vv) \
++  f(vdot_vv) f(vdot16_vv) f(vdotacc_vv) \
    f(vadd) f(vsub) f(vrsub) f(vminu) f(vmin) \
    f(vmaxu) f(vmax) f(vand) f(vor) f(vxor) \
    f(vrgather) f(vrgatherei16) \
 diff --git a/src/isa/riscv64/instr/decode.c b/src/isa/riscv64/instr/decode.c
-index 11290c89..142122b1 100644
+index 11290c89..8d0bd1c3 100644
 --- a/src/isa/riscv64/instr/decode.c
 +++ b/src/isa/riscv64/instr/decode.c
-@@ -97,6 +97,7 @@ def_THelper(main) {
+@@ -97,6 +97,9 @@ def_THelper(main) {
    def_INSTR_TAB  ("??????? ????? ????? ??? ????? 10100 ??",         op_fp);
  #endif // CONFIG_FPU_NONE
  #ifdef CONFIG_RVV
 +  def_INSTR_IDTAB("110000 1 ????? ????? 000 ????? 00010 11", OP_V  , vdot_vv);
++  def_INSTR_IDTAB("110100 1 ????? ????? 000 ????? 00010 11", OP_V  , vdotacc_vv);
++  def_INSTR_IDTAB("110010 1 ????? ????? 000 ????? 00010 11", OP_V  , vdot16_vv);
    def_INSTR_IDTAB("??????? ????? ????? ??? ????? 10101 ??", OP_V  , OP_V);
  #endif // CONFIG_RVV
  #ifdef CONFIG_RV_AME
 diff --git a/src/isa/riscv64/instr/rvv/vcompute.h b/src/isa/riscv64/instr/rvv/vcompute.h
-index 2bcb6aae..5de8b55c 100644
+index 2bcb6aae..5d57d0cd 100644
 --- a/src/isa/riscv64/instr/rvv/vcompute.h
 +++ b/src/isa/riscv64/instr/rvv/vcompute.h
-@@ -19,6 +19,26 @@
+@@ -19,6 +19,32 @@
  #include "vcompute_impl.h"
  #include "vcommon.h"
- 
-+def_EHelper(vdot_vv) {
+
++static inline void vector_dot(Decode *s, bool wide, bool accumulate) {
++  const int count = accumulate ? 16 : 8;
 +  require_vector(true);
-+  if (vtype->vsew != 0 || vtype->vlmul != 0 || vl->val != 8) {
++  if (vtype->vsew != (wide ? 1 : 0) || vtype->vlmul != 0 || vl->val != count) {
 +    longjmp_exception(EX_II);
 +  }
 +  check_vstart_exception(s);
 +
-+  // Read both sources completely before clearing vd, which may alias either.
-+  int32_t result = 0;
-+  for (int i = 0; i < 8; i++) {
-+    int32_t a = (int8_t)vreg_b(id_src->reg, i);
-+    int32_t b = (int8_t)vreg_b(id_src2->reg, i);
-+    result += a * b;
++  // Read all operands before writing vd, which may alias either source.
++  // Keep the model scalar and independent of the RTL's product packing.
++  int64_t sum = accumulate ? (uint32_t)vreg_l(id_dest->reg, 0) : 0;
++  for (int i = 0; i < count; i++) {
++    int64_t a = wide ? (int16_t)vreg_s(id_src->reg, i) : (int8_t)vreg_b(id_src->reg, i);
++    int64_t b = wide ? (int16_t)vreg_s(id_src2->reg, i) : (int8_t)vreg_b(id_src2->reg, i);
++    sum += a * b;
 +  }
-+  vreg_l(id_dest->reg, 0) = (uint32_t)result;
++  vreg_l(id_dest->reg, 0) = wide ? (uint64_t)sum : (uint32_t)sum;
 +  vreg_l(id_dest->reg, 1) = 0;
 +  vstart->val = 0;
 +  vp_set_dirty();
 +}
++
++def_EHelper(vdot_vv)    { vector_dot(s, false, false); }
++def_EHelper(vdot16_vv)  { vector_dot(s, true, false); }
++def_EHelper(vdotacc_vv) { vector_dot(s, false, true); }
 +
  def_EHelper(vadd) {
    ARITH(ADD, SIGNED)

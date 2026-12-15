@@ -24,13 +24,28 @@ AM = DEPS / "nexus-am"
 REF = NEMU / "build/riscv64-nemu-interpreter-so"
 EMU = XS / "build/verilator-compile/emu"
 APP = AM / "apps/vdot_stage3"
-APP_IMAGES = ("hello", "existing", "regression", "latency")
+BASE_IMAGES = ("hello", "existing", "regression", "latency")
+EXTRA_IMAGES = ("contract", "throughput", "gemv", "sweep", "hazards", "extended", "redirect")
+APP_IMAGES = BASE_IMAGES + EXTRA_IMAGES
+ARCHITECTURES = ("fast", "pipe", "shared")
 LOCK = ROOT / "deps.lock.json"
 
 
 def require(condition, message):
     if not condition:
         raise RuntimeError(message)
+
+
+def architecture():
+    arch = os.environ.get("VDOT_ARCH", "fast")
+    require(arch in ARCHITECTURES, f"VDOT_ARCH must be one of {ARCHITECTURES}")
+    return arch
+
+
+def wakeup():
+    value = os.environ.get("VDOT_WAKEUP", "1")
+    require(value in ("0", "1"), "VDOT_WAKEUP must be 0 or 1")
+    return value
 
 
 def load_lock():

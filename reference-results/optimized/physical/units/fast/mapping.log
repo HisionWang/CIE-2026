@@ -1,0 +1,4 @@
+Physical work directory: /nfs/home/wanghao/myWork/CIE-2026/.build/chip/fast/meta/physical/fu-route-fast-fw9pwbxj
+SOURCE CHECK PASS repositories=24
+VIAluFix nangate45 TT mapped: setup=317.735 ps hold=-129.697 ps violations=1 area=54092.696 um^2
+VIMacU nangate45 TT mapped: setup=1701.232 ps hold=-129.697 ps violations=2 area=82784.254 um^2

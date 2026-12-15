@@ -1,0 +1,130 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="color-scheme" content="light dark">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'unsafe-inline'; style-src 'unsafe-inline'; img-src data:">
+<title>VDOT · 香山向量点积设计与验证</title>
+<style>@@STYLE@@</style>
+</head>
+<body>
+<header>
+  <div class="wrap">
+    <div class="mast"><strong><i></i> VDOT</strong><span>香山开发者　/　CIE 2026</span></div>
+    <h1>香山向量点积<span>设计与验证</span></h1>
+    <p>八项有符号点积、半字点积与十六项累加。对比同一批程序在不同硬件上的执行结果，再用标准单元库检查实现代价。</p>
+    <div class="highlights" id="headlines"></div>
+  </div>
+</header>
+<nav><div class="wrap">
+  <div class="links"><a href="#core">整核</a><a href="#app">应用</a><a href="#layout">版图</a><a href="#ppa">时序</a><a href="#verify">验证</a></div>
+  <label>整核配置 <select id="arch"><option value="fast">fast · 单拍双端口</option><option value="pipe">pipe · 两拍流水</option><option value="shared">shared · 复用 MAC</option><option value="nowake">nowake · 关闭早唤醒</option></select></label>
+</div></nav>
+<noscript>请启用浏览器 JavaScript，或直接阅读同目录的 STAGE3_REPORT.md。</noscript>
+<main class="wrap">
+<section id="core">
+  <h2><em>01</em> 从执行延迟到整核吞吐</h2>
+  <p id="overview" aria-live="polite"></p>
+  <div class="split">
+    <article><h3>同一条指令，四种配置</h3>
+      <div class="choices" id="bench"></div>
+      <div id="architectures"></div>
+      <small>每次点积的处理器周期，越少越好。原提交与新版运行相同的计时镜像。nowake 关闭 fast 新增的提前唤醒与旁路。</small>
+    </article>
+    <article><h3>交错多少条链才能隐藏依赖？</h3>
+      <div id="sweep"></div>
+      <small>每列为 7 组配对斜率的中位数。vadd 是调度参照，两种操作的数学含义不同。</small>
+    </article>
+  </div>
+  <article>
+    <div class="row"><h3>同核标准 RVV 对照</h3><span class="chip selected"></span></div>
+    <div id="paired"></div>
+    <small>每个样本用 256 次与 64 次窗口相减再除以 192。标准序列与自定义指令的斜率分别求中位数，加速比先按样本相除再取中位数。</small>
+    <details><summary>展开七个原始配对斜率</summary><div id="samples"></div></details>
+  </article>
+</section>
+<section id="app">
+  <h2><em>02</em> 搬运和归约也计入应用</h2>
+  <div class="split">
+    <article>
+      <h3>INT8 矩阵乘向量</h3>
+      <div class="choices" id="shapes"></div>
+      <div id="gemv"></div>
+      <small>每组 7 次，起始顺序轮换，所有输出行逐一检查。以四种 RVV 内核中周期中位数最小者为基准，逐样本比较。</small>
+    </article>
+    <article>
+      <h3>手写数字识别 · 64 → 32 → 10</h3>
+      <div id="accuracy"></div>
+      <div id="inference"></div>
+      <small>两层矩阵乘、激活、偏置和最终分类。权重离线打包。完整测试集用 NEMU 逐值核对，前 20 张用整核 DiffTest 计时。</small>
+    </article>
+  </div>
+  <details><summary>检查每张图的分类结果和周期</summary><div id="images"></div></details>
+  <p id="appLinks" class="refs"></p>
+</section>
+<section id="layout">
+  <h2><em>03</em> 沿着最差建立路径看版图</h2>
+  <p>独立八项算术切片 · Nangate45 典型角 · 1.25 ns · 详细布线后 SPEF</p>
+  <article>
+    <div class="row"><div class="choices" id="floorplans"></div>
+      <label><input type="checkbox" id="showPath" checked> 关键网络</label></div>
+    <div class="floor">
+      <div>
+        <canvas id="die" role="img" aria-label="真实 DEF 标准单元位置及最差建立路径的金属连线"></canvas>
+        <div class="legend"><span>逻辑</span><span>异或</span><span>缓冲</span><span>寄存器</span><span>关键网络</span></div>
+      </div>
+      <div class="probe">
+        <h3 id="part"></h3><div id="geometry"></div>
+        <div class="row"><h4>路径采样点</h4><output for="step" id="point"></output></div>
+        <input type="range" min="0" value="0" id="step" aria-label="沿建立路径选择节点">
+        <div id="node" aria-live="polite"></div>
+        <label>放大选中位置 <input type="range" id="zoom" min="1" max="5" step="0.5" value="1"></label>
+        <small>拖动采样点，或在图上选择最近的路径节点。连线按 DEF 金属层投影，含扇出分支，省略过孔。标记位于单元中心或端口。</small>
+        <p class="refs" id="layoutLinks"></p>
+      </div>
+    </div>
+  </article>
+</section>
+<section id="ppa">
+  <h2><em>04</em> 面积、余量与翻转功耗</h2>
+  <article>
+    <div class="row"><h3>14 个候选 · 固定八项切片</h3><label>库与阶段 <select id="corner"></select></label></div>
+    <div id="sliceTable"></div>
+    <small id="cornerNote"></small>
+  </article>
+  <article>
+    <div class="row"><h3>完整功能单元</h3><label>活动负载 <select id="traffic"><option value="dot">八项点积</option><option value="add">普通向量加</option><option value="mul">普通向量乘</option><option value="wide">半字点积</option><option value="acc">十六项累加</option></select></label></div>
+    <div id="units"></div><small id="unitNote"></small>
+    <details><summary>查看各单元的建立、保持、总负裕量与电气违例</summary><div id="detail"></div></details>
+  </article>
+  <article>
+    <h3>通用 MAC · 各段最差建立余量</h3><div id="mac"></div>
+    <small>相同观察口，Nangate45 映射，3.25 ns。两版异步复位的 removal 均有负余量。这里没有传播时钟与布线电容。</small>
+  </article>
+  <article>
+    <h3>早唤醒的硬件代价</h3><div id="network"></div>
+    <small>上表为完整模块映射面积，单位 µm²。下表只布线 fast 的向量调度器及旁路网络中 20 个向量操作数的扇入逻辑。</small>
+    <div id="networkRoute"></div>
+    <details open><summary>执行单元内部和反馈路径 · <span class="selected"></span></summary><div id="feedback"></div></details>
+  </article>
+  <p class="refs"><a href="PHYSICAL.md">工艺与约束</a><a href="../reference-results/optimized/physical/slice/route/summary.csv">全部切片时序</a><a href="../reference-results/optimized/physical/slice/power/power.csv">活动功耗</a><a href="../reference-results/optimized/fast/network-route/summary.csv">网络布线</a></p>
+</section>
+<section id="verify">
+  <h2><em>05</em> 从分配追到提交</h2>
+  <div class="split">
+    <article><h3>重定向期间的点积指令</h3><div id="redirect"></div></article>
+    <article><h3>真实发射间距与操作数来源</h3><div id="intervals"></div></article>
+  </div>
+  <article><h3>VADD · 逐拍采样</h3><div id="wave"></div><small>每列对应一个真实上升沿，输入和输出的 valid、ready 都为 1 时才传输。未插入任何周期内变化。</small></article>
+  <article><h3>证据与适用范围</h3><div id="evidence"></div>
+    <p>所有程序周期均来自 MinimalConfig 单核仿真。模块级实现采用公开研究库，未完成整核时序、供电和工艺签核。功耗来自零延迟网表活动与提取电容，没有模拟全部毛刺。</p>
+    <p class="refs"><a href="REPRODUCE.md">重建步骤</a><a href="METHODOLOGY.md">统计口径</a><a href="ARCHITECTURE.md">数据通路</a><a href="../reference-results/optimized/SHA256.json">文件校验清单</a></p>
+    <small>用 make verify 重算。SHA256.json 的 SHA-256</small><code id="checksum"></code>
+  </article>
+</section>
+</main>
+<footer class="wrap">VDOT　/　XiangShan MinimalConfig　·　UCI Optical Recognition of Handwritten Digits，Alpaydin &amp; Kaynak (1998)，CC BY 4.0。<a href="../THIRD_PARTY_NOTICES.md">来源与许可</a></footer>
+<script id="payload" type="application/json">@@DATA@@</script>
+<script>@@SCRIPT@@</script>
+</body></html>

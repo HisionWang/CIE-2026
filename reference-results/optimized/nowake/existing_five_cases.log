@@ -1,0 +1,24 @@
+emu compiled at Dec 15 2026, 15:54:56
+[INFO] init for constantin: loaded from init.
+Using simulated 32768B flash
+use /nfs/home/wanghao/myWork/CIE-2026/.build/chip/nowake/meta/boot.bin as flash bin
+Core  0's Commit SHA is: abd0f867a8, dirty: 1
+Using simulated 128MB RAM
+The image is /nfs/home/wanghao/myWork/CIE-2026/.build/chip/nowake/meta/images/existing.bin
+The reference model is /nfs/home/wanghao/myWork/CIE-2026/.build/chip/nowake/xs-env/NEMU/build/riscv64-nemu-interpreter-so
+The first instruction of core 0 has commited. Difftest enabled. 
+[1;34m[src/monitor/image_loader.c:205,load_img] Loading flash image: /nfs/home/wanghao/myWork/CIE-2026/.build/chip/nowake/meta/boot.bin
+[0m
+[1;34m[src/monitor/image_loader.c:250,load_img] Read 16 bytes from file /nfs/home/wanghao/myWork/CIE-2026/.build/chip/nowake/meta/boot.bin to 0x0xf0000000[0m
+vadd: 2 4 6 8 10 12 14 16
+Vdot: T1 pos got=204 exp=204 hi=ok PASS
+Vdot: T2 neg got=16 exp=16 hi=ok PASS
+Vdot: T3 min got=-130048 exp=-130048 hi=ok PASS
+Vdot: T4 max got=131072 exp=131072 hi=ok PASS
+Vdot: T5 zero got=0 exp=0 hi=ok PASS
+PASS=5 FAIL=0
+Core 0: [32mHIT GOOD TRAP at pc = 0x8000042c
+[0m[35mCore-0 instrCnt = 13619, cycleCnt = 34604, IPC = 0.393567
+[0m[34mSeed=0 Guest cycle spent: 34610 (this will be different from cycleCnt if emu loads a snapshot)
+[0m[34mHost time spent: 209388ms
+[0m

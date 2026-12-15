@@ -1,110 +1,65 @@
-# vdot.vv 指令接入说明
+# 三条指令如何接入香山
 
-本文说明 `vdot.vv` 的编码、译码、执行通路及参考模型实现，
-对应 `patches/` 中的功能补丁。
+主任务是八项有符号字节点积。两条扩展各有独立编码、黄金模型和计时窗口。三种处理器配置使用相同的指令集与程序，微架构选择只发生在 Chisel 展开时。
 
-## 1. 固定语义和编码
+## 程序员可见的约定
 
-读取两源低 64 位中的八个 signed int8，乘积按 signed int32 累加，
-结果只写低 32 位，高 96 位清零；不读取或累加旧目标。
+VLEN 为 128，向量状态已开启且 vtype 合法。三条指令都要求 vm=1、LMUL=1、vstart=0。下表中的 A 和 B 分别取 vs2、vs1，元素 0 位于最低位。乘法先有符号扩宽，所有输入在写目标前读取，支持寄存器重叠。
 
-```text
-31:26   25   24:20  19:15  14:12  11:7  6:0
-110000   1    vs2    vs1     000     vd   0001011
-```
+| 指令 | 匹配值 | SEW / vl | 结果 | 目标其余位 |
+|---|---|---|---|---|
+| `vdot.vv` | `0xc200000b` | 8 / 8 | 低 32 位为 Σ AᵢBᵢ | 高 96 位清零 |
+| `vdot16.vv` | `0xca00000b` | 16 / 8 | 低 64 位为 Σ AᵢBᵢ | 高 64 位清零 |
+| `vdotacc.vv` | `0xd200000b` | 8 / 16 | 低 32 位为 (旧 vd 的低 32 位 + Σ AᵢBᵢ) mod 2³² | 高 96 位清零 |
 
-匹配掩码 `0xfe00707f`，值 `0xc200000b`。
-范围为 `[-130048,131072]`，32 位累加安全。
-负结果只在低 32 位保留补码，不能符号扩展到高 96 位。
-
-支持配置为 `vm=1, SEW=8, LMUL=1, vl=8, vstart=0, VLEN=128`。
-RTL、NEMU、汇编测试与标量黄金模型采用同一指令语义。
-
-## 2. 前后端译码
-
-在 XiangShan：
-
-| 文件 | 改动 |
-| --- | --- |
-| `backend/decode/Instructions.scala` | 记录自定义 `BitPat` |
-| `backend/decode/isa/bitfield/RiscvInst.scala` | custom-0、funct6、vm、funct3 的 `isVdot`；纳入向量算术识别 |
-| `backend/decode/VecDecoder.scala` | `VDOT_VV -> OPIVV(FuType.vialuF, VialuFixType.vdot_vv, ...)` |
-
-另在 rocket-chip 的 `rocket/Instructions.scala` 定义实际被
-`VecDecoder` 导入的 `VDOT_VV`，译码表通过
-`freechips.rocketchip.rocket.Instructions._` 引用该编码。
-
-复用 `FuType.vialuF` 和现有 `VEC_VVV` 切分，所以不增加 issue queue、
-dispatch 端口或写回端口。`VEC_VVV` 对 LMUL 有既有切分规则，
-本实现的 uop 切分与写回规则限定于 LMUL=1。
-
-## 3. 在 yunsuan 定义内部运算和数据通路
-
-| 文件 | 改动 |
-| --- | --- |
-| `encoding/Opcode/VialuOpcode.scala` | 分配未使用的 6 位 opcode 56 |
-| `package.scala` | `VialuFixType.vdot_vv`，两个向量源、有符号运算 |
-| `vector/VectorALU/VAluDecode.scala` | 新 opcode 不误入 misc/compare 路径 |
-| `vector/VectorALU/VDot64b.scala` | 八个 int8 乘积的有符号归约 |
-
-数据通路是：
+统一掩码为 `0xfe00707f`。位域从高到低如下。
 
 ```text
-2 x 64-bit sources
-    -> 8 x signed 8-bit multiplication
-    -> signed widened sum
-    -> one enabled output register
-    -> 32-bit result
+31:26      25     24:20     19:15     14:12     11:7     6:0
+funct6      1      vs2       vs1       000       vd       0001011
+110000  vdot.vv
+110010  vdot16.vv
+110100  vdotacc.vv
 ```
 
-只有一个 `VDot64b`，不是对两个 64 位半部各实例化一个。
-VLEN=128 不表示本指令应计算 16 个 byte。
+例如下列代码依次得到八项点积、十六项累加和八项半字点积。执行前由调用方准备好输入寄存器。汇编宏见 [common.h](../tests/target/common.h)，使用自定义编码无需修改工具链。
 
-## 4. 在 VIAluFix 接入
+```asm
+vsetivli zero, 8, e8, m1, tu, mu
+.word 0xc220820b       # vdot.vv v4,v2,v1
+vsetivli zero, 16, e8, m1, tu, mu
+vmv.v.i v4, 0
+.word 0xd220820b       # vdotacc.vv v4,v2,v1
+vsetivli zero, 8, e16, m1, tu, mu
+.word 0xca20820b       # vdot16.vv v4,v2,v1
+```
 
-新增运算源类型为 e8，目标结果类型为 e32。
-从 `VecDataSplitModule` 的第 0 个 64 位分块连接点积单元输入。
-将单个 32 位结果拼成完整 `Cat(0.U((dataWidth-32).W), result)`。
+八项字节结果范围为 [−130048, 131072]。极值 131072 刚好超出 18 位补码正上界，需要 **19 位**。半字极值为 8 × (−32768)² = 2³³，需要 **35 位**。负数只在规定字长内符号扩展。三条指令均覆盖完整目标，忽略 ta/tu、ma/mu 对普通向量尾部的策略，不饱和，保持 vxrm 与 vxsat，成功后 vstart=0。
 
-普通 ALU 路径继续使用原有两个 64 位子单元；自定义路径在输出阶段由
-延迟对齐后的 `outCtrl.fuOpType` 选择，不直接用输入阶段控制选输出。
-输出 EEW 在 vdot 时改为 e32，并交给现有 MGU。
+## 从指令字到提交
 
-MGU 保持上游实现。高位清零由结果布局及受支持配置下的完整向量写回
-保证，并通过完整 128 位结果检查验证。
+1. [rocket-chip](../patches/rocket-chip/0001-define-vdot-encoding.patch) 的 `rocket/Instructions.scala` 是三条 BitPat 的来源。XiangShan 的 `RiscvInst.scala` 用同一组模式识别向量算术，避免维护第二套掩码。
+2. [XiangShan](../patches/xiangshan/0001-integrate-vdot.patch) 的 `DecodeUnit` 把配置匹配的 m1 点积送单微操作路径。`VecDecoder` 对覆盖写的两条指令取消旧 vd 依赖，累加版本保留真实第三源。vl 来自重命名后的向量配置，不能拿前端推测值提前决定是否合法。
+3. [YunSuan](../patches/yunsuan/0001-add-eight-element-dot-unit.patch) 为向量 ALU 分配内部操作号 56。fast 的八项字节操作为 0x078，走两个 `VIAluFix` 中任一个。pipe 和 shared 的字节操作为 0x067，走 `VIMacU`。各配置的半字及累加分别为 0x0e7 和 0x167，走同一个 MAC。
+4. 指令按已有固定延迟通路走到输出级，ALU 用 `outCtrl` 选择结果，MAC 用入口预译码后延迟两拍的格式选择结果。点积的高位直接清零，普通指令继续使用原有 MGU。保持原写回端口与冲刷协议。计算细节见[微架构](ARCHITECTURE.md)。
+5. [NEMU](../patches/nemu/0001-add-vdot-reference.patch) 独立以标量循环实现，不依赖 RTL 的 Booth 或分块方式。先验证状态、读完源寄存器，再用 64 位临时值计算并写回两个 64 位半部，标记向量状态 dirty。
 
-执行单元输入到输出为一周期；完整 RAW 反馈链还包含寄存器读写、
-调度和旁路，因此不能直接用一周期代替整条依赖链延迟。
-增加流水级时必须一起更新单元配置、valid、控制、结果和 MGU 对齐。
+## 精确异常为什么需要两处检查
 
-## 5. 在 NEMU 添加参考模型
+非法编码、向量状态关闭、vill、错误 SEW 或 LMUL、非零 vstart 由原有检查与新增译码条件处理。匹配编码但 vl 错误的指令到执行级才能确认。此时在相应 FU 的输出设置非法指令异常。为了让软件读回引起异常的原指令，发射队列把 2 位模式、两个 5 位源和 5 位目标打包成 17 位，另带有效位。其余位由固定编码重构。该信息经过执行单元、异常仲裁和 ROB，最终供 CSR 写入 mtval，不依赖仿真调试指令副本。
 
-在 `isa-all-instr.h` 注册执行 ID；在 `decode.c` 用精确编码和 `OP_V`
-解码源/目标；在 `rvv/vcompute.h` 实现同样的八项有符号归约。
+每个候选载荷都用 `out.valid && illegal && meta.valid` 限定，其他周期强制为零。只有一个候选时，直接使用 Chisel 单输入 Mux1H 会留下未选中的载荷。父级测试会逐拍检查这个条件。晚发现的旧指令异常优先于年轻的译码异常，[hazards](../tests/target/hazards_asm.S) 构造连续两条非法指令，检查两次陷入的顺序、PC 距离和各自的 mtval。
 
-实现必须先读完两源，再写目标，否则 `vd=vs1`、`vd=vs2` 会破坏输入。
-写回低 64 位时使用 `(uint32_t)sum`，再把目标高 64 位写 0。
-复用向量状态检查，写回后标记 VS dirty，不改变 vxrm/vxsat。
+[contract](../tests/target/contract_asm.S) 覆盖 vm=0、保留位、VS 关闭、vill、m2/mf2、vl=0/7/16、两种非零 vstart、扩展格式错配和高寄存器编号等 20 个场景。每次验证恰好陷入一次、mcause=2、mepc 指向出错现场、mtval 与指令一致、128 位目的寄存器保留原值。这是定向回归，未穷举所有 CSR、异步中断及特权组合。
 
-NEMU 对不支持的配置返回非法指令。RTL/NEMU 正向一致性验证限定于
-支持配置；其他配置的 RTL 异常行为不在验证覆盖范围内。
-
-## 6. 验证流程
+## 源码入口
 
 ```bash
-make patch
-make check
-make build
-make test
-make analyze
+make fetch patch check
+# 已展开的源码位于 .deps/xs-env
+grep -n 'VDot' .deps/xs-env/XiangShan/yunsuan/src/main/scala/yunsuan/vector/VectorALU/VDot64b.scala
+make all
+make prove fu-test parent-test events
 ```
 
-两个检查面：
-
-1. 标量黄金模型、标准 RVV 基线和自定义 RTL 结果一致。
-2. NEMU 在指令提交路径与 RTL 比较架构状态和存储事件。
-
-覆盖有符号边界、随机输入、两源高半部、目标高位、寄存器别名、
-v0/v31、连续 RAW、WAW、混合向量操作和精确退休计数。
-一致性差异的诊断项包括启动 ROM、参考模型版本、向量配置及存储事件
-ABI 表示。验收全程启用 DiffTest。
+如需再次开发，在单独的已打补丁源码树中修改，再用 `python3 scripts/export_patches.py --source /path/to/xs-env` 导出。新增源文件需要在导出清单中登记。导出会更新当前补丁与哈希。用新的构建目录重新生成 RTL，历史证据需与对应版本分开保存。

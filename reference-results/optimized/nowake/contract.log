@@ -1,0 +1,38 @@
+emu compiled at Dec 15 2026, 15:54:56
+[INFO] init for constantin: loaded from init.
+Using simulated 32768B flash
+use /nfs/home/wanghao/myWork/CIE-2026/.build/chip/nowake/meta/boot.bin as flash bin
+Core  0's Commit SHA is: abd0f867a8, dirty: 1
+Using simulated 128MB RAM
+The image is /nfs/home/wanghao/myWork/CIE-2026/.build/chip/nowake/meta/images/contract.bin
+The reference model is /nfs/home/wanghao/myWork/CIE-2026/.build/chip/nowake/xs-env/NEMU/build/riscv64-nemu-interpreter-so
+The first instruction of core 0 has commited. Difftest enabled. 
+[1;34m[src/monitor/image_loader.c:205,load_img] Loading flash image: /nfs/home/wanghao/myWork/CIE-2026/.build/chip/nowake/meta/boot.bin
+[0m
+[1;34m[src/monitor/image_loader.c:250,load_img] Read 16 bytes from file /nfs/home/wanghao/myWork/CIE-2026/.build/chip/nowake/meta/boot.bin to 0x0xf0000000[0m
+TRAP,0,2,1,1,1,3223355915
+TRAP,1,2,1,1,1,3256914443
+TRAP,2,2,1,1,1,3324019211
+TRAP,3,2,1,1,1,3256910347
+TRAP,4,2,1,1,1,3256910347
+TRAP,5,2,1,1,1,3256910347
+TRAP,6,2,1,1,1,3257074187
+TRAP,7,2,1,1,1,3256910347
+TRAP,8,2,1,1,1,3256910347
+TRAP,9,2,1,1,1,3256910347
+TRAP,10,2,1,1,1,3256910347
+TRAP,11,2,1,1,1,3256910347
+TRAP,12,2,1,1,1,3391128075
+TRAP,13,2,1,1,1,3391128075
+TRAP,14,2,1,1,1,3391291915
+TRAP,15,2,1,1,1,3525345803
+TRAP,16,2,1,1,1,3525345803
+TRAP,17,2,1,1,1,3491791371
+TRAP,18,2,1,1,1,3256910347
+TRAP,19,2,1,1,1,3556704779
+CONTRACT traps=20 wide=792 acc=924 mixed=132 FAIL=0
+Core 0: [32mHIT GOOD TRAP at pc = 0x80000acc
+[0m[35mCore-0 instrCnt = 450564, cycleCnt = 484358, IPC = 0.930229
+[0m[34mSeed=0 Guest cycle spent: 484364 (this will be different from cycleCnt if emu loads a snapshot)
+[0m[34mHost time spent: 2636843ms
+[0m

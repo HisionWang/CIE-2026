@@ -1,0 +1,25 @@
+Found 23 unannotated drivers.
+ VDD
+ VSS
+ reset
+ _4907_/QN
+ _4908_/QN
+ _4909_/QN
+ _4910_/QN
+ _4911_/QN
+ _4912_/QN
+ _4913_/QN
+ _4914_/QN
+ _4915_/QN
+ _4916_/QN
+ _4917_/QN
+ _4918_/QN
+ _4919_/QN
+ _4920_/QN
+ _4921_/QN
+ _4922_/QN
+ _4923_/QN
+ _4924_/QN
+ _4925_/QN
+ clkload0/Z
+Found 0 partially unannotated drivers.

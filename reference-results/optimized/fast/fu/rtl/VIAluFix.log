@@ -1,0 +1,3 @@
+OP 0x040 checked=27033
+OP 0x078 checked=23619
+FU PASS depth=1 cycles=65536 issued=57303 checked=50652 bubbles=8233 killed=3538 faults=3113

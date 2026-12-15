@@ -1,36 +1,58 @@
 diff --git a/src/main/scala/yunsuan/encoding/Opcode/VialuOpcode.scala b/src/main/scala/yunsuan/encoding/Opcode/VialuOpcode.scala
-index 987cba8..668cca7 100644
+index 987cba8..33c1929 100644
 --- a/src/main/scala/yunsuan/encoding/Opcode/VialuOpcode.scala
 +++ b/src/main/scala/yunsuan/encoding/Opcode/VialuOpcode.scala
-@@ -5,6 +5,8 @@ import chisel3._
+@@ -5,6 +5,7 @@ import chisel3._
  object VialuOpcode {
    def width = 6
- 
-+  def vdot = 56.U(width.W)
-+  
+
++  def vdot   = 56.U(width.W)
    def vadd   = 0.U (width.W)
    def vsub   = 1.U (width.W)
    def vext   = 2.U (width.W)
+diff --git a/src/main/scala/yunsuan/encoding/Opcode/VimacOpcode.scala b/src/main/scala/yunsuan/encoding/Opcode/VimacOpcode.scala
+index d188aa4..07c8a99 100644
+--- a/src/main/scala/yunsuan/encoding/Opcode/VimacOpcode.scala
++++ b/src/main/scala/yunsuan/encoding/Opcode/VimacOpcode.scala
+@@ -11,6 +11,7 @@ object VimacOpcode {
+   def vmadd   = "b100".U(width.W)
+   def vnmsub  = "b101".U(width.W)
+   def vsmul   = "b110".U(width.W)
++  def vdot    = "b111".U(width.W)
+
+   def highHalf(opcode: UInt) = Seq(vmulh).map(_ === opcode).reduce(_ || _)
+
 diff --git a/src/main/scala/yunsuan/package.scala b/src/main/scala/yunsuan/package.scala
-index ef6d1e1..1121069 100644
+index ef6d1e1..fe555e6 100644
 --- a/src/main/scala/yunsuan/package.scala
 +++ b/src/main/scala/yunsuan/package.scala
 @@ -110,6 +110,8 @@ package object yunsuan {
- 
+
      // format:2bits   sign:1bit    opcode:6bits
      def dummy       = "b00_0_000000".U(OpTypeWidth.W) // exu not implemented
 +
-+    def vdot_vv     = LiteralCat(FMT.VVV,   SINT, VialuOpcode.vdot)
++    def vdot_vv     = LiteralCat(FMT.VVV  , SINT, VialuOpcode.vdot)
      def vadd_vv     = LiteralCat(FMT.VVV  , SINT, VialuOpcode.vadd)   // "b00_0_000000".U(OpTypeWidth.W) // vadd
      def vsub_vv     = LiteralCat(FMT.VVV  , SINT, VialuOpcode.vsub)   // "b00_0_000001".U(OpTypeWidth.W) // vsub
      def vrsub_vv    = LiteralCat(FMT.VVV  , SINT, VialuOpcode.vsub)   // "b00_0_000001".U(OpTypeWidth.W) // vsub
+@@ -381,6 +383,10 @@ package object yunsuan {
+     // sign:3bits(vs2,vs1,vd) isWiden:1bit opcode:3bits
+     def dummy              = BitPat.Y(OpTypeWidth) // exu not implemented
+     //                                  pad       vs2   vs1  vd_old format   opcode
++    // The two high bits select the reduction. Each uses the signed, non-widening MAC layout.
++    def vdotacc_vv         = LiteralCat(2.U(2.W), INT.S, INT.S, INT.X, FMT.VVV, VimacOpcode.vdot)
++    def vdot_vv            = LiteralCat(0.U(2.W), INT.S, INT.S, INT.X, FMT.VVV, VimacOpcode.vdot)
++    def vdot16_vv          = LiteralCat(1.U(2.W), INT.S, INT.S, INT.X, FMT.VVV, VimacOpcode.vdot)
+     def vmul               = LiteralCat(0.U(2.W), INT.S, INT.S, INT.X, FMT.VVV, VimacOpcode.vmul)   // "b00_110_0_000".U(OpTypeWidth.W) // vmul    vmul.vv/vmul.vx
+     def vwmul              = LiteralCat(0.U(2.W), INT.S, INT.S, INT.X, FMT.VVW, VimacOpcode.vmul)   // "b00_110_1_000".U(OpTypeWidth.W) // vmul    vwmul.vv/vwmul.vx
+     def vwmulu             = LiteralCat(0.U(2.W), INT.U, INT.U, INT.X, FMT.VVW, VimacOpcode.vmul)   // "b00_000_1_000".U(OpTypeWidth.W) // vmul    vwmulu.vv/vwmulu.vx
 diff --git a/src/main/scala/yunsuan/vector/VectorALU/VAluDecode.scala b/src/main/scala/yunsuan/vector/VectorALU/VAluDecode.scala
 index 965ee99..4df222f 100644
 --- a/src/main/scala/yunsuan/vector/VectorALU/VAluDecode.scala
 +++ b/src/main/scala/yunsuan/vector/VectorALU/VAluDecode.scala
 @@ -6,6 +6,7 @@ import chisel3.util._
  import chisel3.util.experimental.decode._
- 
+
  object VAluOpcode {
 +  val vdot   = 56.U(6.W)
    val vadd   = 0.U(6.W)
@@ -44,33 +66,386 @@ index 965ee99..4df222f 100644
      BitPat(vsub)   -> BitPat("b1  0  0"),
      BitPat(vadc)   -> BitPat("b0  0  0"),
      BitPat(vmadc)  -> BitPat("b0  0  1"),
+diff --git a/src/main/scala/yunsuan/vector/vectorIMAC/VIMac64b.scala b/src/main/scala/yunsuan/vector/vectorIMAC/VIMac64b.scala
+index 16864ed..a1dc5b4 100644
+--- a/src/main/scala/yunsuan/vector/vectorIMAC/VIMac64b.scala
++++ b/src/main/scala/yunsuan/vector/vectorIMAC/VIMac64b.scala
+@@ -26,6 +26,7 @@ class VIMac64b extends Module {
+     val isFixP = Input(Bool())
+
+     val vd = Output(UInt(64.W))
++    val products = Output(UInt(128.W)) // Before high/low selection or fixed-point rounding
+     val vxsat = Output(UInt(8.W))
+   })
+
+@@ -161,44 +162,30 @@ class VIMac64b extends Module {
+       case k => reduce3to2(wallaceStage(k-1), sew)
+     }
+   }
+-  // val wallaceOut = wallaceStage(nAddendsSeq.size - 1)  // Seq(2)(UInt(128.W))
+-  val wallaceOut_mid = wallaceStage(nAddendsSeq.size - 1 - 3)  // Seq(6)(UInt(128.W))
+-  
+-  //------ To alleviate timing, move last 3 steps of wallace into the second pipeline stage
+-  val wallaceOut_mid_reg = RegEnable(VecInit(wallaceOut_mid), fire)
+-  //-------------------------------------------------------------------------------------
++  // Keep the original two-cycle interface and SEW-dependent carry masks.
++  // Retiming the Wallace tree reduces both registered rows and the depth
++  // on the path to the final product register.
++  val compressedRows = wallaceStage(nAddendsSeq.size - 1)
++  val productRows = RegEnable(VecInit(compressedRows), fire)
+
+-  /**
+-   *  Second pipeline stage: 128 + 128
+-   */
++  // Second pipeline stage
+   val sewS1 = RegEnable(sew, fire)
+   val highHalfS1 = RegEnable(io.highHalf, fire)
+   val widenS1 = RegEnable(io.widen, fire)
+   val uopIdxS1 = RegEnable(uopIdx, fire)
+-  val wallaceOutReg = reduce3to2(reduce3to2(reduce3to2(wallaceOut_mid_reg, sewS1), sewS1), sewS1) // Seq(2)(UInt(128.W))
+
+-  // Sum of final two 128b numbers
+-  class Adder_16b(in1: UInt, in2: UInt, cin: UInt) {
+-    private val bits = Cat(0.U(1.W), in1, cin) +  Cat(0.U(1.W), in2, cin)
+-    val (cout, out) = (bits(17), bits(16, 1))
+-  }
+-  val cin_wo = Wire(Vec(8, Bool()))
+-  val cout_wo = Wire(Vec(8, Bool()))
+-  val sum_wo = Wire(Vec(8, UInt(16.W)))
+-  for (i <- 0 until 8) {
+-    val adder_16b = new Adder_16b(wallaceOutReg(0)(16*i+15, 16*i), wallaceOutReg(1)(16*i+15, 16*i), cin_wo(i))
+-    cout_wo(i) := adder_16b.cout
+-    if (i == 0) {
+-      cin_wo(i) := false.B
+-    } else if (i == 4) {
+-      cin_wo(i) := Mux(sewS1.is64, cout_wo(i-1), false.B)
+-    } else if (i % 2 == 0) {
+-      cin_wo(i) := Mux(sewS1.is64 || sewS1.is32, cout_wo(i-1), false.B)
+-    } else {
+-      cin_wo(i) := Mux(sewS1.is8, false.B, cout_wo(i-1))
+-    }
+-    sum_wo(i) := adder_16b.out
+-  }
++  // Each full product is 2*SEW bits wide. Keep carries only inside that lane.
++  private def join(i: Int): Bool =
++    if (i == 4) sewS1.is64 else if (i % 2 == 0) sewS1.is64 || sewS1.is32 else !sewS1.is8
++
++  // Seven spacer bits implement either propagate (0+1) or kill (0+0).
++  // A single 135-bit addition lets synthesis balance the whole carry tree.
++  private def spread(x: UInt, pass: Boolean): UInt = Cat((0 until 8).reverse.map { i =>
++    val part = x(16 * i + 15, 16 * i)
++    if (i == 0) part else Cat(part, if (pass) join(i) else false.B)
++  })
++  private val packedSum = spread(productRows(0), true) +% spread(productRows(1), false)
++  val sum_wo = VecInit((0 until 8).map(i => packedSum(17 * i + 15, 17 * i)))
+
+   /**
+    *  Third pipeline stage
+@@ -206,6 +193,7 @@ class VIMac64b extends Module {
+    */
+   val walOut = Wire(UInt(128.W))
+   walOut := RegEnable(sum_wo.asUInt, fireS1)
++  io.products := walOut
+   val sewS2 = RegEnable(sewS1, fireS1)
+   val highHalfS2 = RegEnable(highHalfS1, fireS1)
+   val widenS2 = RegEnable(widenS1, fireS1)
 diff --git a/src/main/scala/yunsuan/vector/VectorALU/VDot64b.scala b/src/main/scala/yunsuan/vector/VectorALU/VDot64b.scala
 new file mode 100644
-index 0000000..15d7f21
+index 0000000..cb5bba7
 --- /dev/null
 +++ b/src/main/scala/yunsuan/vector/VectorALU/VDot64b.scala
-@@ -0,0 +1,23 @@
+@@ -0,0 +1,229 @@
 +package yunsuan.vector.alu
 +
-+  import chisel3._
-+  import chisel3.util._
-+  import yunsuan.vector.UIntSplit
++import chisel3._
++import chisel3.util._
 +
-+  class VDot64b extends Module {
-+    val io = IO(new Bundle {
-+      val fire = Input(Bool())
-+      val vs1 = Input(UInt(64.W))
-+      val vs2 = Input(UInt(64.W))
-+      val vd  = Output(UInt(32.W))
-+    })
++/** Column compression modulo 2^width. Carry bits never feed another counter
++  * in the same layer. The last two rows need just one carry-propagating add.
++  */
++private object DotHeap {
++  type Columns = Seq[Seq[Bool]]
 +
-+    val products = Seq.tabulate(8) { i =>
-+      val a = io.vs1(8 * i + 7, 8 * i).asSInt
-+      val b = io.vs2(8 * i + 7, 8 * i).asSInt
-+      (a * b).pad(32)
++  // depth is an elaboration-time ranking, not a technology delay. An XOR
++  // counts as two simple gates. Reset the ranking at a pipeline register.
++  private case class Term(bit: Bool, depth: Int)
++  private type Heap = Seq[Seq[Term]]
++
++  private def layer(in: Heap, limit: Int, ordered: Boolean, fastCarry: Boolean): Heap = {
++    var incoming = Seq.empty[Term]
++    in.map { column =>
++      val bits = if (ordered) column.sortBy(_.depth) else column
++      val excess = (incoming.size + bits.size - limit).max(0)
++      val used = 3 * (excess / 2) + 2 * (excess % 2)
++      require(used <= bits.size)
++      val counters = bits.take(used).grouped(3).map {
++        case Seq(a, b, c) =>
++          val p = a.bit ^ b.bit
++          val carryP = if (fastCarry) a.bit | b.bit else p
++          val ab = a.depth.max(b.depth)
++          val sumDepth = (ab + 2).max(c.depth) + 2
++          val carryDepth = (ab + (if (fastCarry) 1 else 2)).max(c.depth) + 1
++          (Term(p ^ c.bit, sumDepth), Term((a.bit & b.bit) | (carryP & c.bit), carryDepth))
++        case Seq(a, b) =>
++          val depth = a.depth.max(b.depth)
++          (Term(a.bit ^ b.bit, depth + 2), Term(a.bit & b.bit, depth + 1))
++      }.toSeq
++      val sums = incoming ++ bits.drop(used) ++ counters.map(_._1)
++      incoming = counters.map(_._2)
++      sums
 +    }
-+
-+    val sum = products.reduce(_ +& _)
-+    io.vd := RegEnable( sum.asUInt , io.fire)
 +  }
-\ No newline at end of file
++
++  // A radix-2 parallel prefix scan. Discard the carry beyond the sign column.
++  private def prefixAdd(a: UInt, b: UInt): UInt = {
++    val p = (a ^ b).asBools
++    val g = (a & b).asBools
++    val prefix = (0 until log2Ceil(a.getWidth)).foldLeft(p.zip(g)) { (pg, i) =>
++      val gap = 1 << i
++      pg.zipWithIndex.map { case ((pi, gi), j) =>
++        if (j < gap) (pi, gi)
++        else (pi & pg(j - gap)._1, gi | (pi & pg(j - gap)._2))
++      }
++    }
++    VecInit(p.zip(false.B +: prefix.map(_._2)).map { case (s, c) => s ^ c }).asUInt
++  }
++
++  def rows(columns: Columns, cut: Option[Bool] = None, ordered: Boolean = false,
++           fastCarry: Boolean = false, early: Set[Bool] = Set.empty): (UInt, UInt) = {
++    val height = columns.map(_.size).max
++    val limits = Iterator.iterate(2)(n => n * 3 / 2).takeWhile(_ < height).toList.reverse
++    // Gated Booth corrections need only an AND, while the partial-product
++    // mux and sign transform are still settling. Consume those bits first.
++    val start = columns.map(_.map { b =>
++      val rank = if (early.isEmpty) 0 else if (b.litOption.isDefined) -20
++                 else if (early.contains(b)) -4 else 0
++      Term(b, rank)
++    })
++    val reduced = limits.zipWithIndex.foldLeft(start) { case (bits, (limit, i)) =>
++      val next = layer(bits, limit, ordered, fastCarry)
++      // Leave fewer compressor levels after the cut to budget for the final CPA.
++      if (cut.isDefined && i + 1 == (limits.size * 2 + 2) / 3)
++        next.map(_.map(x => Term(RegEnable(x.bit, cut.get), 0)))
++      else next
++    }
++    require(reduced.forall(_.size <= 2))
++    def row(i: Int) = VecInit(reduced.map(_.lift(i).map(_.bit).getOrElse(false.B))).asUInt
++    (row(0), row(1))
++  }
++
++  def sum(columns: Columns, cut: Option[Bool] = None, ordered: Boolean = false,
++          fastCarry: Boolean = false, early: Set[Bool] = Set.empty): UInt = {
++    val (a, b) = rows(columns, cut, ordered, fastCarry, early)
++    if (fastCarry) prefixAdd(a, b) else a +% b
++  }
++
++  def fromBits(bits: Seq[(Int, Bool)], offset: BigInt, width: Int): Columns =
++    Seq.tabulate(width) { col =>
++      bits.collect { case (`col`, bit) => bit } ++ (if (offset.testBit(col)) Seq(true.B) else Nil)
++    }
++}
++
++/** Eight packed signed products from the existing MAC's full precision register.
++  * Invert each sign bit and compensate once, avoiding eight sign extensions.
++  */
++class VDotReduce(elemBits: Int) extends Module {
++  require(elemBits == 8 || elemBits == 16)
++  override def desiredName: String = s"VDotReduce$elemBits"
++  private val productWidth = elemBits * 2
++  val io = IO(new Bundle {
++    val products = Input(UInt((8 * productWidth).W))
++    val vd = Output(UInt((4 * elemBits).W))
++  })
++  private val bits = for {
++    lane <- 0 until 8
++    bit <- 0 until productWidth
++  } yield {
++    val x = io.products(productWidth * lane + bit)
++    bit -> (if (bit == productWidth - 1) !x else x)
++  }
++  private val bias = -(BigInt(8) << (productWidth - 1))
++  private val total = DotHeap.sum(DotHeap.fromBits(bits, bias, productWidth + 3))
++  io.vd := total.asSInt.pad(4 * elemBits).asUInt
++}
++
++/** Feed a single column compressor directly from both MAC product registers.
++  * Weight the odd halfwords at the input so the final prefix adder need not
++  * wait for a variable shift of two carry-save rows.
++  */
++class VDotFold extends Module {
++  val io = IO(new Bundle {
++    val products = Input(UInt(256.W))
++    val acc = Input(UInt(32.W))
++    val low = Input(Bool())    // first 128 bits in use
++    val high = Input(Bool())   // second 128 bits in use
++    val wide = Input(Bool())   // eight 32-bit products
++    val accumulate = Input(Bool())
++    val vd = Output(UInt(35.W))
++  })
++
++  // A single bit matrix, with no variable shift or large mux after compression.
++  // Each odd signed halfword contributes at weight 1 or 65536. The unused
++  // copy contributes biased zero. Even halfwords are unsigned for wide dots.
++  private val partials = (0 until 8).flatMap { i =>
++    val active = if (i < 4) io.low else io.high
++    val a = io.products(32 * i + 15, 32 * i)
++    val b = io.products(32 * i + 31, 32 * i + 16)
++    val byteOdd = active && !io.wide
++    val wordOdd = active && io.wide
++    (0 until 16).flatMap { j =>
++      val x = a(j) && active
++      val y = b(j) && byteOdd
++      val z = b(j) && wordOdd
++      if (j == 15) Seq(j -> (x ^ !io.wide), j -> !y, (j + 16) -> !z)
++      else Seq(j -> x, j -> y, (j + 16) -> z)
++    }
++  }
++  private val acc = (0 until 32).map(i => i -> (io.acc(i) && io.accumulate))
++  // Subtract 8*2^31 for the upper copy and 16*2^15 for both
++  // low groups. Wide mode has unsigned even terms, so add back 8*2^15.
++  private val bias = -(BigInt(1) << 34) - (BigInt(1) << 19)
++  private val bits = partials ++ acc :+ (18 -> io.wide)
++  io.vd := DotHeap.sum(DotHeap.fromBits(bits, bias, 35), ordered = true, fastCarry = true)
++}
++
++/** Fixed 8 x signed byte dot. Elaboration selects one implementation.
++  * fire is a launch pulse, never a global stall. Bubbles advance independently.
++  */
++class VDot64b(impl: String, stages: Int) extends Module {
++  require(stages == 1 || stages == 2)
++  val io = IO(new Bundle {
++    val fire = Input(Bool())
++    val vs1 = Input(UInt(64.W))
++    val vs2 = Input(UInt(64.W))
++    val vd = Output(UInt(32.W))
++  })
++  private val lanes = Seq.tabulate(8) { i =>
++    val b = io.vs2(8 * i + 7, 8 * i)
++    val digit = if (impl == "gated") b & Fill(8, io.fire) else b
++    (io.vs1(8 * i + 7, 8 * i), digit)
++  }
++  private val cut = if (stages == 2) Some(io.fire) else None
++  private val write = if (stages == 2) RegNext(io.fire, false.B) else io.fire
++
++  // Fuse the eight multipliers into one signed Baugh-Wooley bit matrix.
++  // Each lane's complemented cross terms contribute 2 * 128 * 127 of bias.
++  private def baugh(): UInt = {
++    val bits = for {
++      (a, b) <- lanes
++      i <- 0 until 8
++      j <- 0 until 8
++    } yield {
++      val x = a(i) & b(j)
++      (i + j) -> (if ((i == 7) != (j == 7)) !x else x)
++    }
++    DotHeap.sum(DotHeap.fromBits(bits, -BigInt(8 * 2 * 128 * 127), 19), cut)
++  }
++
++  // Four radix-4 digits per lane. Complement and inject the correction bit
++  // separately, so -2 * -128 = 256 does not overflow a 9-bit signed negation.
++  private def booth(): UInt = {
++    val isolate = impl == "quiet"
++    val groups = lanes.flatMap { case (a, b) =>
++      val digits = Cat(b, false.B)
++      (0 until 4).map { i =>
++        val d = digits(2 * i + 2, 2 * i)
++        val rawOne = d(1) ^ d(0)
++        val rawTwo = !rawOne && (d(2) ^ d(1))
++        def active(x: Bool) = if (isolate) x && io.fire else x
++        val one = active(rawOne)
++        val two = active(rawTwo)
++        val sign = active(d(2))
++        val multiple = Mux1H(Seq(one -> Cat(a(7), a), two -> Cat(a, false.B)))
++        val biased = multiple ^ Fill(9, sign) ^ 256.U(9.W)
++        (0 until 9).map(j => (2 * i + j) -> biased(j)) :+ (2 * i -> sign)
++      }
++    }
++    val corrections = if (isolate) groups.map(_.last._2).toSet else Set.empty[Bool]
++    DotHeap.sum(DotHeap.fromBits(groups.flatten, -BigInt(8 * 256 * 85), 19), cut,
++      ordered = isolate || impl == "ordered" || impl == "prefix",
++      fastCarry = isolate || impl == "prefix", early = corrections)
++  }
++
++  private def products = lanes.map { case (a, b) =>
++    val p = a.asSInt * b.asSInt
++    if (stages == 2) RegEnable(p, io.fire) else p
++  }
++
++  private val result = impl match {
++    case "linear" => products.map(_.pad(32)).reduce(_ +& _).asUInt(31, 0)
++    case "tree" => VecInit(products).reduceTree(_ +& _).pad(32).asUInt
++    case "csa" =>
++      val reducer = Module(new VDotReduce(8))
++      reducer.io.products := Cat(products.reverse.map(_.asUInt))
++      reducer.io.vd
++    case "baugh" => baugh().asSInt.pad(32).asUInt
++    case "booth" | "ordered" | "prefix" | "quiet" | "gated" => booth().asSInt.pad(32).asUInt
++    case other => throw new IllegalArgumentException(s"unknown dot implementation $other")
++  }
++  io.vd := RegEnable(result, write)
++}
+diff --git a/src/main/scala/yunsuan/vector/VectorALU/EmitVDot.scala b/src/main/scala/yunsuan/vector/VectorALU/EmitVDot.scala
+new file mode 100644
+index 0000000..70a0783
+--- /dev/null
++++ b/src/main/scala/yunsuan/vector/VectorALU/EmitVDot.scala
+@@ -0,0 +1,59 @@
++package yunsuan.vector.alu
++
++import chisel3._
++import circt.stage.ChiselStage
++import java.nio.file.{Files, Paths}
++import yunsuan.vector.mac.VIMac64b
++
++/** Standalone datapath harness. The shared variant specializes the real MAC to
++  * signed byte multiplication; the full mixed-instruction wrapper is measured
++  * separately from XiangShan's generated RTL.
++  */
++class VDotSlice(impl: String, stages: Int) extends Module {
++  val io = IO(new Bundle {
++    val fire = Input(Bool())
++    val vs1 = Input(UInt(64.W))
++    val vs2 = Input(UInt(64.W))
++    val vd = Output(UInt(32.W))
++  })
++  if (impl == "shared") {
++    require(stages == 2)
++    val mac = Module(new VIMac64b)
++    mac.io.fire := io.fire
++    mac.io.vs1 := io.vs1
++    mac.io.vs2 := io.vs2
++    mac.io.info := 0.U.asTypeOf(mac.io.info)
++    mac.io.srcType.foreach(_ := 4.U) // signed, e8
++    mac.io.vdType := 4.U
++    mac.io.oldVd := 0.U
++    mac.io.highHalf := false.B
++    mac.io.isMacc := false.B
++    mac.io.isSub := false.B
++    mac.io.widen := false.B
++    mac.io.isFixP := false.B
++    val reduce = Module(new VDotReduce(8))
++    reduce.io.products := mac.io.products
++    io.vd := reduce.io.vd
++  } else {
++    val dot = Module(new VDot64b(impl, stages))
++    dot.io.fire := io.fire
++    dot.io.vs1 := io.vs1
++    dot.io.vs2 := io.vs2
++    io.vd := dot.io.vd
++  }
++}
++
++object EmitVDot {
++  def main(args: Array[String]): Unit = {
++    val path = Files.createDirectories(Paths.get(args.head))
++    args.tail.foreach { name =>
++      val Array(impl, depth) = name.split("-")
++      val text = ChiselStage.emitSystemVerilog(
++        new VDotSlice(impl, depth.toInt),
++        firtoolOpts = Array("-O=release", "--disable-all-randomization", "--strip-debug-info",
++          "--lowering-options=disallowLocalVariables,disallowPortDeclSharing,locationInfoStyle=none")
++      )
++      Files.writeString(path.resolve(name + ".sv"), text)
++    }
++  }
++}

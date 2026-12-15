@@ -1,15 +1,8 @@
-# 文档导航
+# 阅读路线
 
-| 文档 | 用途 |
-| --- | --- |
-| [REPRODUCE.md](REPRODUCE.md) | 环境、五步默认流程、参数、输出与清理范围 |
-| [PROVENANCE.md](PROVENANCE.md) | 公开依赖基线、补丁范围与完整性校验 |
-| [ADD_INSTRUCTION.md](ADD_INSTRUCTION.md) | 如何在香山、yunsuan、rocket-chip 和 NEMU 中添加指令 |
-| [STAGE1_2.md](STAGE1_2.md) | 环境部署、向量加法过程、RTL 设计与基础测试 |
-| [STAGE3_REPORT.md](STAGE3_REPORT.md) | NEMU 协同验证、等价基线、延迟分析 |
-| [METHODOLOGY.md](METHODOLOGY.md) | 计数口径、基线可比性、正确性校验与适用范围 |
-| [SUBMISSION.md](SUBMISSION.md) | 仓库打包与技术材料对应关系 |
+- **查看结果**　[阶段三报告](STAGE3_REPORT.md) 总结整核功能、性能和应用测量。[物理实验](PHYSICAL.md) 说明映射级时序和切片布线结果。
+- **理解实现**　从[指令语义与异常](ADD_INSTRUCTION.md) 到[乘法、流水与调度](ARCHITECTURE.md)，配合[补丁](../patches/README.md) 阅读。
+- **核对数据**　[环境和 VADD](STAGE1_2.md)、[统计口径](METHODOLOGY.md)、[物理库与寄生提取](PHYSICAL.md)、[分类模型](../examples/digits/README.md) 分别描述实验边界。
+- **重建和提交**　[依赖来源](PROVENANCE.md)、[复现流程](REPRODUCE.md)、[实测文件](../reference-results/README.md) 和[提交说明](SUBMISSION.md)。
 
-源码入口为根目录的 `deps.lock.json` 和 `patches/`。
-参考证据保存在 `reference-results/`；复现输出写入 `results/`，
-两者分别管理。
+[返回仓库首页](../README.md)

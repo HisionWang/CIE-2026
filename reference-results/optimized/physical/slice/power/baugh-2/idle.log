@@ -1,0 +1,23 @@
+ACTIVITY PASS cycles=2048 period_ps=2500 launches=0
+Failed to load tclreadline.tcl
+OpenSTA 2.6.0 aa598a2f14 Copyright (c) 2024, Parallax Software, Inc.
+License GPLv3: GNU GPL version 3 <http://gnu.org/licenses/gpl.html>
+
+This is free software, and you are free to change and redistribute it
+under certain conditions; type `show_copying' for details. 
+This program comes with ABSOLUTELY NO WARRANTY; for details type `show_warranty'.
+worst slack 1.632255
+worst slack 0.020556
+Annotated 11656 pin activities.
+Group                      Internal      Switching        Leakage          Total
+                              Power          Power          Power          Power (Watts)
+--------------------------------------------------------------------------------
+Sequential           3.25129222e-04 0.00000000e+00 1.02439026e-05 3.35373130e-04   9.0%
+Combinational        1.44403137e-03 1.57090812e-03 1.27493971e-04 3.14243324e-03  84.6%
+Clock                1.03067359e-04 1.31568770e-04 1.11653560e-06 2.35752668e-04   6.3%
+Macro                0.00000000e+00 0.00000000e+00 0.00000000e+00 0.00000000e+00   0.0%
+Pad                  0.00000000e+00 0.00000000e+00 0.00000000e+00 0.00000000e+00   0.0%
+--------------------------------------------------------------------------------
+Total                1.87222706e-03 1.70247711e-03 1.38855059e-04 3.71355936e-03 100.0%
+                              50.4%          45.8%           3.7%
+VDOT_POWER_END
